@@ -45,6 +45,7 @@ local App = {
 		TopNavContainer = nil,
 		WindowBtns = nil,
 		PlaytimeTextLabel = nil,
+		AchUpdateCallback = nil,
 		NavElements = {},
 		CurrentHoveredNav = nil,
 		NotifContainer = nil,
@@ -63,11 +64,11 @@ local App = {
 		ThemeAuto = false,
 		Minimized = false, Maximized = false,
 		ActiveMain = "",
-
+		CurrentTab = "", CurrentFeaturesTab = "", CurrentSettingsTab = "",
 		OriginalSize = UDim2.fromOffset(800, 540),
 		MenuAnim = "Standard",
 		ThemeAnim = "Wave",
-		SHStyle = "Classic",
+				SHStyle = "Classic",
 		NavStyle = "Classic",
 		CornerRadius = 10,
 		SelectedThemeIndex = 1,
@@ -101,6 +102,24 @@ local App = {
 		NotifPosition = "Bottom Right",
 		MiniPlayer = true,
 		PlayerNotifsEnabled = true,
+
+				ScriptsSources = { Rscripts = true }, ScriptsSort = "Relevance", ScriptsShow = "New", ScriptsOrder = "Descending", ScriptsMode = "All", ScriptsKey = "All", ScriptsGame = "", ScriptsQuery = "",
+
+		EmotesPage = 1, EmotesTotalPages = 1, EmotesLoading = false,
+		EmotesCache = {},
+		AnimationPacksCache = {},
+		AnimationIdCache = {},
+		BundleAnimCache = {},
+		EmotesCategory = "Emotes",
+		EmotesSort = "Most Liked",
+		EmotesQuery = "",
+				AccessoryMinPrice = "", AccessoryMaxPrice = "", AccessoryCreator = "",
+		AccessoryCache = {}, AccessoryGen = 0, AccessorySortLabel = "Most Popular", AccessoriesLoading = false, AccessoriesPage = 1, AccessoriesTotalPages = 1,
+		ClothingCategory = "Shirts", ClothingSortLabel = "Most Popular", ClothingMinPrice = "", ClothingMaxPrice = "", ClothingCreator = "",
+		ClothingCache = {}, ClothingGen = 0, ClothingLoading = false, ClothingPage = 1, ClothingTotalPages = 1,
+		BodyType = "Hair", BodySortLabel = "Most Popular", BodyMinPrice = "", BodyMaxPrice = "", BodyCreator = "",
+		BodyCache = {}, BodyGen = 0, BodyLoading = false, BodyPage = 1, BodyTotalPages = 1,
+		EmotesGen = 0,
 
 		CurrentEmoteTrack = nil,
 		CurrentActiveBundle = nil,
@@ -199,6 +218,8 @@ local App = {
 
 		TotalPlaytimeSeconds = 0,
 		LastActivityTick = os.clock(),
+		IsDecorActive = false,
+		Ach_10Hours_Claimed = false
 	},
 
 	Refs = {
@@ -241,7 +262,7 @@ Lib.Version = {
 Refs.OrigFOV = App.Camera and App.Camera.FieldOfView or 70
 
 pcall(function()
-end)
+	end)
 
 function Lib.C(signal, callback)
 	local connection = signal:Connect(callback)
@@ -796,7 +817,7 @@ end
 function Lib.ApplyHeader()
 	UI.HeaderIcon.Visible = not State.HideLogo
 	UI.HeaderLogo.Visible = not State.HideName
-	UI.HeaderLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 42, 10)
+	UI.HeaderLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 62, 10)
 end
 
 function Lib.ApplyTheme(spec, instant)
@@ -872,9 +893,6 @@ function Lib.ApplyTheme(spec, instant)
 
 	local halloween = typeof(spec) == "table" and spec.Halloween == true
 
-	if UI.HeaderLogo then
-		UI.HeaderLogo.Image = halloween and Lib.HalloweenHeader.Logo or (light and "rbxassetid://105446913647633" or "rbxassetid://97808676894113")
-	end
 
 	if UI.HeaderIcon then
 		UI.HeaderIcon.Image = halloween and Lib.HalloweenHeader.Icon or Lib.DefaultHeaderIcon
@@ -2064,7 +2082,7 @@ do
 	end
 
 	local function Extension(body)
-		if body:sub(1, 8) == "\137PNG\r\n\26\n" then return "png" end
+		if body:sub(1, 8) == "\137PNG\n\26\n" then return "png" end
 		if body:sub(1, 3) == "\255\216\255" then return "jpg" end
 	end
 
@@ -2203,8 +2221,9 @@ end
 do
 	local UID = tostring(App.Player.UserId)
 	local PLAYTIME_FILE = "SeptusHub_Playtime_" .. UID .. ".txt"
+	local ACH_FILE = "SeptusHub_Achievements_" .. UID .. ".json"
 	local FIRST_FILE = "SeptusHub_FirstLaunch_" .. UID .. ".txt"
-	local LEGACY_PLAYTIME, LEGACY_FIRST, LEGACY_ACTIVITY = "SeptusHub_Playtime.txt", "SeptusHub_FirstLaunch.txt", "SeptusHub_Activity.json"
+	local LEGACY_PLAYTIME, LEGACY_ACH, LEGACY_FIRST, LEGACY_ACTIVITY = "SeptusHub_Playtime.txt", "SeptusHub_Achievements.json", "SeptusHub_FirstLaunch.txt", "SeptusHub_Activity.json"
 
 	local SECRET_SALT = 8492019
 
@@ -2331,7 +2350,27 @@ do
 				end
 			end)
 		end
-		
+		if isfile and readfile and isfile(ACH_FILE) then
+			pcall(function()
+				local raw = readfile(ACH_FILE)
+				local parts = string.split(raw, "||")
+				if #parts == 2 then
+					local data = Services.HttpService:JSONDecode(parts[1])
+					if parts[2] == HashIntegrity(#parts[1]) then
+						State.Ach_10Hours_Claimed = data.Ach_10Hours_Claimed or false
+						State.IsDecorActive = data.IsDecorActive or false
+					end
+				end
+			end)
+		end
+
+		if App.Player.Name:lower() == "cherrycalcor" then
+			State.Ach_10Hours_Claimed = true
+			State.IsDecorActive = true
+			if State.TotalPlaytimeSeconds < 36000 then
+				State.TotalPlaytimeSeconds = 36000
+			end
+		end
 	end
 
 	function Lib.SavePlaytimeData()
@@ -2340,11 +2379,19 @@ do
 			local playContent = tostring(sec) .. "||" .. HashIntegrity(sec)
 			pcall(writefile, PLAYTIME_FILE, playContent)
 
+			local achData = {
+				Ach_10Hours_Claimed = State.Ach_10Hours_Claimed,
+				IsDecorActive = State.IsDecorActive
+			}
+			local json = Services.HttpService:JSONEncode(achData)
+			local achContent = json .. "||" .. HashIntegrity(#json)
+			pcall(writefile, ACH_FILE, achContent)
 		end
 		Activity.Save()
 	end
 
 	MigrateLegacy(PLAYTIME_FILE, LEGACY_PLAYTIME, false)
+	MigrateLegacy(ACH_FILE, LEGACY_ACH, true)
 	MigrateLegacy(FIRST_FILE, LEGACY_FIRST, true)
 	MigrateLegacy(ACTIVITY_FILE, LEGACY_ACTIVITY, true)
 	Lib.LoadPlaytimeData()
@@ -2386,6 +2433,11 @@ do
 				local hours = math.floor(State.TotalPlaytimeSeconds / 3600)
 				local mins = math.floor((State.TotalPlaytimeSeconds % 3600) / 60)
 				UI.PlaytimeTextLabel.Text = string.format("%dh %dm", hours, mins)
+				if UI.PlaytimeBar then Lib.Tween(UI.PlaytimeBar, 0.9, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, { Size = UDim2.new(math.clamp(State.TotalPlaytimeSeconds / 36000, 0, 1), 0, 1, 0) }) end
+			end
+
+			if UI.AchUpdateCallback then
+				UI.AchUpdateCallback()
 			end
 		end
 	end)
@@ -2432,88 +2484,8 @@ function Lib.ServerHop()
 	end)
 end
 
+Lib.PackEvent = Instance.new("BindableEvent")
 function Lib.StopCurrentEmote() end
-
-local function BackupCharacterAnimations(character)
-	if Refs.OriginalAnims then return end
-	local animate = character:FindFirstChild("Animate")
-	if not animate then return end
-	local backup = {}
-	for _, child in ipairs(animate:GetChildren()) do
-		if child:IsA("StringValue") or child:IsA("NumberValue") or child:IsA("Folder") then
-			for _, anim in ipairs(child:GetChildren()) do
-				if anim:IsA("Animation") then
-					backup[anim] = anim.AnimationId
-				end
-			end
-		end
-	end
-	Refs.OriginalAnims = backup
-end
-
-local function RestoreCharacterAnimations(character)
-	if not Refs.OriginalAnims then return end
-	for anim, origId in pairs(Refs.OriginalAnims) do
-		pcall(function() anim.AnimationId = origId end)
-	end
-	Refs.OriginalAnims = nil
-
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	if animator then
-		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-			pcall(function() track:Stop(0.1) end)
-		end
-	end
-end
-
-function Lib.WaitForAppearance(character, timeout)
-	local deadline = os.clock() + timeout
-	while App.Player.Character == character and os.clock() < deadline do
-		local ok, loaded = pcall(App.Player.HasAppearanceLoaded, App.Player)
-		if not ok or loaded then break end
-		task.wait(0.1)
-	end
-	return App.Player.Character == character
-end
-
-local function ApplyPackToCharacter(character, animMap)
-	local animate = character:FindFirstChild("Animate")
-	if not animate then return false end
-	BackupCharacterAnimations(character)
-
-	local map = {
-		idle = { animate:FindFirstChild("idle") },
-		walk = { animate:FindFirstChild("walk") },
-		run = { animate:FindFirstChild("run") },
-		jump = { animate:FindFirstChild("jump") },
-		fall = { animate:FindFirstChild("fall") },
-		climb = { animate:FindFirstChild("climb") },
-		swim = { animate:FindFirstChild("swim") }
-	}
-
-	for animKey, animId in pairs(animMap) do
-		local containers = map[animKey]
-		if containers then
-			for _, container in ipairs(containers) do
-				for _, anim in ipairs(container:GetChildren()) do
-					if anim:IsA("Animation") then
-						anim.AnimationId = "rbxassetid://" .. tostring(animId)
-					end
-				end
-			end
-		end
-	end
-
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	if animator then
-		for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
-			pcall(function() track:Stop(0.1) end)
-		end
-	end
-	return true
-end
 
 UI.Screen = Lib.Create("ScreenGui", {
 	Name = "SeptusHub",
@@ -2572,13 +2544,17 @@ UI.HeaderIcon = Lib.Create("ImageLabel", {
 	ScaleType = Enum.ScaleType.Fit
 })
 
-UI.HeaderLogo = Lib.Create("ImageLabel", {
-	Size = UDim2.fromOffset(174, 39),
-	Position = UDim2.fromOffset(42, 10),
+UI.HeaderLogo = Lib.Create("TextLabel", {
+	Size = UDim2.fromOffset(132, 39),
+	Position = UDim2.fromOffset(62, 10),
 	BackgroundTransparency = 1,
-	Image = "rbxassetid://97808676894113",
-	ScaleType = Enum.ScaleType.Fit
+	Text = "VERTEX",
+	TextColor3 = Color3.fromRGB(245, 245, 245),
+	TextSize = 16,
+	Font = Enum.Font.GothamBlack,
+	TextXAlignment = Enum.TextXAlignment.Left
 })
+Lib.RegisterThemeText(UI.HeaderLogo, "Primary")
 
 UI.BackgroundContainer = Lib.Create("CanvasGroup", {
 	Size = UDim2.new(1, 0, 1, 0),
@@ -4025,7 +4001,7 @@ do
 		Lib.ApplyWindowState()
 	end
 
-	MakeWinBtn("Minimize", "−", UDim2.fromOffset(0, 0), function()
+	MakeWinBtn("Minimize", "—", UDim2.fromOffset(0, 0), function()
 		State.Minimized = not State.Minimized
 		ApplyWindowState()
 	end)
@@ -4252,7 +4228,7 @@ end
 
 do
 	local UIS = Services.UserInputService
-	local handle = Lib.Create("Frame", { Name = "DragHandle", Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, Active = false, ZIndex = 1, Parent = UI.Main })
+	local handle = Lib.Create("Frame", { Name = "DragHandle", Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1, Active = true, ZIndex = 1, Parent = UI.Main })
 	local dragging, origin, startOffset, goal, loop = false, nil, nil, Lib.DragOffset, nil
 
 	local function Clamp(v)
@@ -4369,7 +4345,7 @@ do
 	local NavTabsData = {
 		{ id = "Home", title = "Home", icon = "rbxassetid://128407802503574", expWidth = 76 },
 		{ id = "Features", title = "Features", icon = "rbxassetid://74917927400316", expWidth = 94 },
-		{ id = "Settings", title = "Settings", icon = "rbxassetid://112763474266331", expWidth = 94 }
+						{ id = "Settings", title = "Settings", icon = "rbxassetid://112763474266331", expWidth = 94 }
 	}
 	local TAB_COUNT = #NavTabsData
 	local BASE_TAB_WIDTH, TAB_GAP, RAIL_WIDTH, SEGMENT_WIDTH = 34, 8, 60, 76
@@ -5037,7 +5013,7 @@ do
 	local Quad, Out = Enum.EasingStyle.Quad, Enum.EasingDirection.Out
 
 	local function Duration(seconds)
-		local ru = false
+		local ru = State.Language == "Русский"
 		local hours, minutes = seconds // 3600, seconds % 3600 // 60
 		if hours > 0 then return string.format(ru and "%d ч %d м" or "%dh %dm", hours, minutes) end
 		if minutes > 0 then return string.format(ru and "%d м" or "%dm", minutes) end
@@ -6003,7 +5979,1330 @@ function Lib.BuildUpdateLog(view)
 	end
 end
 
-function Lib.BuildDevelopers(view)
+Lib.CompatCatalog = {
+	{ "Files", {
+		{ names = { "writefile" }, desc = "Saves configs, themes, macros, keybinds, playtime, custom fonts and image caches" },
+		{ names = { "readfile" }, desc = "Loads saved configs, themes, macros, keybinds, playtime and custom fonts" },
+		{ names = { "isfile" }, desc = "Checks that saved data and cached images exist" },
+		{ names = { "makefolder" }, desc = "Creates the config, macro, font and image cache folders" },
+		{ names = { "isfolder" }, desc = "Checks the config, macro, font and image cache folders" },
+		{ names = { "listfiles" }, desc = "Lists saved configs and macros and trims the image cache" },
+		{ names = { "getcustomasset" }, desc = "Displays downloaded script images, URL music and custom fonts" },
+		{ names = { "delfile" }, desc = "Deletes configs, macros and old cached images" }
+	} },
+	{ "Network", {
+		{ names = { "request", "http_request", "syn.request", "fluxus.request", "http.request" }, desc = "Downloads scripts, emotes, music and images" },
+		{ names = { "game.HttpGet" }, label = "game:HttpGet", desc = "Fetches Scripts browser sources and loadstring-based scripts" },
+		{ names = { "loadstring" }, desc = "Runs scripts from the Scripts details window and compiles Remote Spy spoof values and copied loadstring references" },
+		{ names = { "getgenv" }, optional = true, desc = "Reads the optional Rscripts API key" }
+	} },
+	{ "Interface", {
+		{ names = { "gethui" }, desc = "Mounts the hub in a hidden container the game cannot see" },
+		{ names = { "syn.protect_gui" }, optional = true, desc = "Legacy GUI protection on older Synapse-style executors" },
+		{ names = { "setclipboard", "toclipboard", "set_clipboard" }, desc = "Copy buttons, loadstring copying and Remote Spy code export" },
+		{ names = { "identifyexecutor" }, optional = true, desc = "Shows the executor name in the compatibility report" }
+	} },
+	{ "Visuals", {
+		{ names = { "Drawing.new" }, label = "Drawing", desc = "ESP tracers and box rendering" },
+		{ names = { "gethiddenproperty" }, desc = "Reads the Lighting technology before Boost FPS changes it" },
+		{ names = { "sethiddenproperty" }, desc = "Changes the Lighting technology for Boost FPS and lighting features" }
+	} },
+	{ "Input", {
+		{ names = { "mouse1click" }, optional = true, desc = "Combat auto-fire click (falls back to VirtualInputManager)" },
+		{ names = { "mouse1press" }, optional = true, desc = "Combat auto-fire press when mouse1click is missing" },
+		{ names = { "mouse1release" }, optional = true, desc = "Combat auto-fire release when mouse1click is missing" },
+		{ names = { "mousemoverel", "mousemoveabs" }, desc = "Aim assist mouse movement" }
+	} },
+	{ "Remote Spy", {
+		{ names = { "hookmetamethod" }, desc = "Hooks __namecall to log outgoing remotes and bindables" },
+		{ names = { "getnamecallmethod" }, desc = "Reads the method name inside the __namecall hook" },
+		{ names = { "setnamecallmethod" }, desc = "Restores the method name after the hook runs" },
+		{ names = { "newcclosure" }, desc = "Wraps the hook so it looks like a C function" },
+		{ names = { "checkcaller" }, desc = "Ignores calls made by the executor itself" },
+		{ names = { "getcallingscript" }, optional = true, desc = "Shows which script fired a remote" },
+		{ names = { "getcallbackvalue" }, optional = true, desc = "Reads OnClientInvoke and OnInvoke callbacks of remote functions" },
+		{ names = { "firesignal" }, desc = "Replays logged RemoteEvent calls to the client" },
+		{ names = { "getactors" }, optional = true, desc = "Finds actors to hook inside parallel Lua" },
+		{ names = { "run_on_actor" }, optional = true, desc = "Runs the spy hook inside each actor" },
+		{ names = { "create_comm_channel" }, optional = true, label = "create_comm_channel / get_comm_channel", desc = "Sends actor logs back to the main environment" }
+	} }
+}
+
+do
+	local CHECK_FILE, CHECK_DIR = "SeptusHub_compat.tmp", "SeptusHub_compat_dir"
+	local Lighting = Services.Lighting
+
+	Lib.CompatTests = {
+		writefile = function(fn) fn(CHECK_FILE, "septus") return true end,
+		readfile = function(fn) return fn(CHECK_FILE) == "septus" end,
+		isfile = function(fn) return fn(CHECK_FILE) == true and fn(CHECK_FILE .. ".none") == false end,
+		makefolder = function(fn) fn(CHECK_DIR) return true end,
+		isfolder = function(fn) return fn(CHECK_DIR) == true and fn(CHECK_DIR .. "_none") == false end,
+		listfiles = function(fn) return type(fn(CHECK_DIR)) == "table" end,
+		getcustomasset = function(fn)
+			local asset = fn(CHECK_FILE)
+			return type(asset) == "string" and asset ~= ""
+		end,
+		delfile = function(fn, resolve)
+			fn(CHECK_FILE)
+			return resolve("isfile")(CHECK_FILE) == false
+		end,
+		request = function(fn)
+			local response = fn({ Url = "https://example.com", Method = "GET" })
+			return type(response) == "table" and response.StatusCode == 200 and type(response.Body) == "string"
+		end,
+		["game.HttpGet"] = function(fn) return type(fn(game, "https://example.com")) == "string" end,
+		loadstring = function(fn)
+			local chunk = fn("return 7")
+			return type(chunk) == "function" and chunk() == 7
+		end,
+		getgenv = function(fn)
+			local env = fn()
+			env.__SeptusCompat = 1
+			local ok = env.__SeptusCompat == 1
+			env.__SeptusCompat = nil
+			return ok
+		end,
+		gethui = function(fn) return typeof(fn()) == "Instance" end,
+		identifyexecutor = function(fn) return type((fn())) == "string" end,
+		["Drawing.new"] = function(fn)
+			local object = fn("Line")
+			object.Visible = false
+			if object.Remove then object:Remove() else object:Destroy() end
+			return true
+		end,
+		gethiddenproperty = function(fn) return fn(Lighting, "Technology") ~= nil end,
+		sethiddenproperty = function(fn, resolve)
+			fn(Lighting, "Technology", resolve("gethiddenproperty")(Lighting, "Technology"))
+			return true
+		end,
+		newcclosure = function(fn) return fn(function(value) return value end)(5) == 5 end,
+		checkcaller = function(fn) return fn() == true end,
+		firesignal = function(fn)
+			local event = Instance.new("BindableEvent")
+			local received
+			event.Event:Connect(function(value) received = value end)
+			fn(event.Event, 7)
+			task.wait(0.1)
+			event:Destroy()
+			return received == 7
+		end,
+		getcallbackvalue = function(fn)
+			local bindable = Instance.new("BindableFunction")
+			local callback = function() end
+			bindable.OnInvoke = callback
+			local same = fn(bindable, "OnInvoke") == callback
+			bindable:Destroy()
+			return same
+		end,
+		getactors = function(fn) return type(fn()) == "table" end,
+		create_comm_channel = function(fn)
+			local id, event = fn()
+			return id ~= nil and event ~= nil
+		end
+	}
+
+	local function Resolve(path)
+		local value, rest = nil, path
+		if path:find("^game%.") then
+			value, rest = game, path:sub(6)
+		else
+			value = type(getgenv) == "function" and getgenv() or getfenv(1)
+		end
+		for part in rest:gmatch("[^.]+") do
+			local ok, nextValue = pcall(function() return value[part] end)
+			if not ok or nextValue == nil then return nil end
+			value = nextValue
+		end
+		return value
+	end
+
+	Lib.ResolveGlobal = Resolve
+
+	function Lib.RunCompat()
+		local report = { ok = {}, bad = {}, optional = {}, total = 0 }
+		local identify = Resolve("identifyexecutor")
+		report.executor = "Unknown executor"
+		if identify then
+			local ok, name, version = pcall(identify)
+			if ok and name then report.executor = tostring(name) .. (version and (" " .. tostring(version)) or "") end
+		end
+
+		for _, group in ipairs(Lib.CompatCatalog) do
+			for _, entry in ipairs(group[2]) do
+				local primary = entry.names[1]
+				local found
+				for _, name in ipairs(entry.names) do
+					local value = Resolve(name)
+					if type(value) == "function" then found = value break end
+				end
+				local test = Lib.CompatTests[primary]
+				local passed = found ~= nil
+				if found and test then
+					local ok, result = Lib.Timed(function() return test(found, Resolve) end, 8)
+					passed = ok and result == true
+				end
+				local record = { entry = entry, deep = test ~= nil and found ~= nil, found = found ~= nil }
+				report.total += 1
+				if passed then
+					report.ok[#report.ok + 1] = record
+				elseif entry.optional then
+					report.optional[#report.optional + 1] = record
+				else
+					report.bad[#report.bad + 1] = record
+				end
+				entry.status = passed and "ok" or (entry.optional and "optional" or "bad")
+			end
+		end
+
+		local delFolder = Resolve("delfolder")
+		local delFile = Resolve("delfile")
+		if delFile then pcall(delFile, CHECK_FILE) end
+		if delFolder then pcall(delFolder, CHECK_DIR) end
+		return report
+	end
+end
+
+do
+	local Resolve = Lib.ResolveGlobal
+	local FILE, DIR = "SeptusHub_exec.tmp", "SeptusHub_exec_dir"
+	local Lighting = Services.Lighting
+	local Suites, Current = {}, nil
+	Lib.ExecSuites = Suites
+
+	local function Skip(reason)
+		return { skip = reason }
+	end
+
+	local function Expect(condition, reason)
+		if not condition then error(reason or "Unexpected result", 0) end
+	end
+
+	local function Wrap(callback)
+		local make = Resolve("newcclosure")
+		return make and make(callback) or callback
+	end
+
+	local function Clean()
+		local delFile, delFolder = Resolve("delfile"), Resolve("delfolder")
+		if delFile then pcall(delFile, FILE) end
+		if delFolder then pcall(delFolder, DIR) end
+	end
+
+	local function Stage()
+		return workspace.CurrentCamera or workspace
+	end
+
+	local function Dispose(object)
+		if object.Remove then object:Remove() else object:Destroy() end
+	end
+
+	local function Group(name, tag, description)
+		Current = { name = name, tag = tag, description = description, tests = {} }
+		Suites[#Suites + 1] = Current
+	end
+
+	local function Test(names, check, options)
+		options = options or {}
+		local list = {}
+		if names then
+			for alias in names:gmatch("[^|]+") do list[#list + 1] = alias end
+		end
+		Current.tests[#Current.tests + 1] = {
+			names = list, label = options.label or list[1] or "Probe", check = check, optional = options.optional,
+			detect = options.detect, value = options.value, limit = options.limit or 8
+		}
+	end
+
+	local function Detect(names, options)
+		options = options or {}
+		options.detect = true
+		Test(names, nil, options)
+	end
+
+	local function Probe(label, check)
+		Test(nil, check, { label = label })
+	end
+
+	local function SampleModule(R)
+		local modules = R("getloadedmodules")
+		local list = modules and modules()
+		return list and list[1]
+	end
+
+	Group("Environment", "EN", "Environment access, script inspection and executor identity")
+
+	Test("getgenv", function(fn)
+		local env = fn()
+		Expect(type(env) == "table", "Must return a table")
+		Expect(env.game == game and env.print == print, "Standard globals are missing")
+		env.__SeptusProbe = 7
+		local reader = type(loadstring) == "function" and loadstring("return __SeptusProbe")
+		local seen = reader and reader()
+		env.__SeptusProbe = nil
+		Expect(not reader or seen == 7, "Globals are not visible to scripts")
+	end)
+
+	Test("getrenv", function(fn, R)
+		local env = fn()
+		Expect(type(env) == "table" and env.game == game, "Not the game environment")
+		local genv = R("getgenv")
+		Expect(not genv or env ~= genv(), "Same table as getgenv")
+	end)
+
+	Test("getreg", function(fn)
+		local registry = fn()
+		Expect(type(registry) == "table" and next(registry) ~= nil, "Registry is empty")
+	end)
+
+	Test("getgc", function(fn)
+		local marker = { septus = true }
+		local list = fn(true)
+		Expect(type(list) == "table" and #list > 50, "Too few objects returned")
+		local found = false
+		for i = 1, #list do
+			if list[i] == marker then
+				found = true
+				break
+			end
+		end
+		Expect(found and marker.septus, "Live tables are not returned")
+	end, { limit = 20 })
+
+	Test("getinstances", function(fn)
+		local list = fn()
+		Expect(type(list) == "table" and #list > 100, "Too few instances returned")
+		Expect(typeof(list[1]) == "Instance", "Entries are not Instances")
+	end, { limit = 15 })
+
+	Test("getnilinstances", function(fn)
+		local probe = Instance.new("Folder")
+		local found = false
+		for _, inst in ipairs(fn()) do
+			if inst == probe then
+				found = true
+				break
+			end
+		end
+		probe:Destroy()
+		Expect(found, "Nil-parented instances are not listed")
+	end, { limit = 15 })
+
+	Test("getloadedmodules", function(fn)
+		local list = fn()
+		Expect(type(list) == "table", "Must return a table")
+		for i = 1, math.min(#list, 10) do
+			Expect(typeof(list[i]) == "Instance" and list[i]:IsA("ModuleScript"), "Entry is not a ModuleScript")
+		end
+	end)
+
+	Test("getscripts", function(fn)
+		local list = fn()
+		Expect(type(list) == "table" and #list > 0, "No scripts found")
+		Expect(typeof(list[1]) == "Instance" and list[1]:IsA("LuaSourceContainer"), "Entry is not a script")
+	end)
+
+	Test("getrunningscripts", function(fn)
+		local list = fn()
+		Expect(type(list) == "table" and #list > 0, "No running scripts found")
+		Expect(typeof(list[1]) == "Instance" and list[1]:IsA("LuaSourceContainer"), "Entry is not a script")
+	end)
+
+	Test("getsenv", function(fn, R)
+		local running = R("getrunningscripts")
+		if not running then return Skip("Needs getrunningscripts") end
+		local tried = 0
+		for _, script in ipairs(running()) do
+			if script:IsA("LocalScript") or script:IsA("ModuleScript") then
+				tried += 1
+				local ok, env = pcall(fn, script)
+				if ok and type(env) == "table" then return true end
+				if tried >= 6 then break end
+			end
+		end
+		Expect(false, "Could not read any script environment")
+	end)
+
+	Test("getscriptclosure|getscriptfunction", function(fn, R)
+		local module = SampleModule(R)
+		if not module then return Skip("No loaded module to inspect") end
+		Expect(type(fn(module)) == "function", "Must return a function")
+	end, { optional = true })
+
+	Test("getscriptbytecode", function(fn, R)
+		local module = SampleModule(R)
+		if not module then return Skip("No loaded module to inspect") end
+		local bytes = fn(module)
+		Expect(type(bytes) == "string" and #bytes > 0, "Bytecode is empty")
+	end)
+
+	Test("getscripthash", function(fn, R)
+		local module = SampleModule(R)
+		if not module then return Skip("No loaded module to inspect") end
+		local first, second = fn(module), fn(module)
+		Expect(type(first) == "string" and #first > 0 and first == second, "Hash must be a stable string")
+	end)
+
+	Test("getcallingscript", function(fn)
+		local value = fn()
+		Expect(value == nil or typeof(value) == "Instance", "Must return nil or an Instance")
+	end, { optional = true })
+
+	Test("identifyexecutor|getexecutorname", function(fn)
+		local name, version = fn()
+		Expect(type(name) == "string" and #name > 0, "Name must be a non-empty string")
+		Expect(version == nil or type(version) == "string", "Version must be a string")
+	end)
+
+	Test("getthreadidentity|getidentity|get_thread_identity", function(fn)
+		local first, second = fn(), fn()
+		Expect(type(first) == "number" and first >= 0 and first <= 9, "Identity is out of range")
+		Expect(first == second, "Identity is not stable")
+	end)
+
+	Test("setthreadidentity|setidentity|set_thread_identity", function(fn, R)
+		local get = R("getthreadidentity") or R("getidentity") or R("get_thread_identity")
+		if not get then return Skip("Needs getthreadidentity") end
+		local old = get()
+		local target = old == 2 and 3 or 2
+		fn(target)
+		local changed = get()
+		fn(old)
+		Expect(changed == target and get() == old, "Identity was not changed")
+	end)
+
+	Test("gethui", function(fn)
+		local container = fn()
+		Expect(typeof(container) == "Instance", "Must return an Instance")
+		local gui = Instance.new("ScreenGui")
+		gui.Parent = container
+		local accepted = gui.Parent == container
+		gui:Destroy()
+		Expect(accepted, "Container rejects a ScreenGui")
+	end)
+
+	Group("Closures", "CL", "Closure identification, cloning and compilation")
+
+	Test("newcclosure", function(fn, R)
+		local wrapped = fn(function(a, b) return a + b, b end)
+		Expect(type(wrapped) == "function", "Must return a function")
+		local sum, second = wrapped(2, 3)
+		Expect(sum == 5 and second == 3, "Arguments or return values are lost")
+		local ok, err = pcall(fn(function() error("septus", 0) end))
+		Expect(not ok and err == "septus", "Errors are not propagated")
+		local isC = R("iscclosure")
+		Expect(not isC or isC(wrapped), "Result is not a C closure")
+	end)
+
+	Test("iscclosure", function(fn)
+		Expect(fn(print) == true, "print must be a C closure")
+		Expect(fn(function() end) == false, "A Lua function was reported as C")
+	end)
+
+	Test("islclosure", function(fn)
+		Expect(fn(function() end) == true, "A Lua function was not recognised")
+		Expect(fn(print) == false, "print was reported as Lua")
+	end)
+
+	Test("isexecutorclosure|checkclosure|isourclosure", function(fn, R)
+		local wrap = R("newcclosure")
+		Expect(fn(function() end) == true, "Executor function was not recognised")
+		Expect(fn(print) == false, "Game function was reported as an executor closure")
+		Expect(not wrap or fn(wrap(function() end)) == true, "newcclosure result was not recognised")
+	end)
+
+	Test("clonefunction", function(fn)
+		local original = function(value) return value * 2 end
+		local copy = fn(original)
+		Expect(copy ~= original, "Clone is the same function")
+		Expect(copy(4) == 8, "Clone behaves differently")
+	end)
+
+	Test("loadstring", function(fn)
+		local chunk = fn("return 7, ...")
+		Expect(type(chunk) == "function", "Chunk did not compile")
+		local a, b = chunk(9)
+		Expect(a == 7 and b == 9, "Chunk returned wrong values")
+		local broken, message = fn("return +")
+		Expect(broken == nil and type(message) == "string", "Syntax errors are not reported")
+	end)
+
+	Group("Metatables", "MT", "Raw metatables and read-only tables")
+
+	Test("getrawmetatable", function(fn)
+		local locked = setmetatable({}, { __metatable = "locked" })
+		local raw = fn(locked)
+		Expect(type(raw) == "table" and raw.__metatable == "locked", "Locked metatables are not bypassed")
+		local mt = fn(game)
+		Expect(type(mt) == "table" and type(mt.__namecall) == "function", "Game metatable is incomplete")
+	end)
+
+	Test("setrawmetatable", function(fn)
+		local target = setmetatable({}, { __metatable = "locked" })
+		fn(target, { __index = function() return 5 end })
+		Expect(target.anything == 5, "Metatable was not replaced")
+	end)
+
+	Test("setreadonly", function(fn)
+		local target = table.freeze({})
+		fn(target, false)
+		local ok = pcall(function() target.value = 1 end)
+		Expect(ok and target.value == 1, "Frozen table cannot be unlocked")
+		fn(target, true)
+		Expect(not pcall(function() target.other = 2 end), "Table cannot be locked again")
+	end)
+
+	Test("isreadonly", function(fn)
+		Expect(fn(table.freeze({})) == true, "Frozen table was not reported read-only")
+		Expect(fn({}) == false, "Regular table was reported read-only")
+	end)
+
+	Group("Hooks", "HK", "Function and metamethod hooking, namecall context")
+
+	Test("hookfunction|replaceclosure|hookfunc", function(fn)
+		local function target() return "original" end
+		local old = fn(target, function() return "hooked" end)
+		Expect(target() == "hooked", "Hook was not applied")
+		Expect(old() == "original", "Returned original is not callable")
+	end)
+
+	Test("hookfunction|replaceclosure|hookfunc", function(fn, R)
+		local wrap = R("newcclosure")
+		if not wrap then return Skip("Needs newcclosure") end
+		local target = wrap(function() return "original" end)
+		local old = fn(target, wrap(function() return "hooked" end))
+		Expect(target() == "hooked", "C closure was not hooked")
+		Expect(old() == "original", "Original C closure is not callable")
+	end, { label = "hookfunction (C closure)" })
+
+	Test("restorefunction", function(fn, R)
+		local hook = R("hookfunction")
+		if not hook then return Skip("Needs hookfunction") end
+		local function target() return 1 end
+		hook(target, function() return 2 end)
+		Expect(target() == 2, "Hook was not applied")
+		fn(target)
+		Expect(target() == 1, "Hook was not removed")
+	end, { optional = true })
+
+	Test("hookmetamethod", function(fn)
+		local probe = Instance.new("Folder")
+		local old
+		old = fn(probe, "__index", Wrap(function(self, key)
+			if key == "SeptusKey" and self == probe then return 42 end
+			return old(self, key)
+		end))
+		local ok, value = pcall(function() return probe.SeptusKey end)
+		fn(probe, "__index", old)
+		probe:Destroy()
+		Expect(ok and value == 42, "__index hook was not applied")
+	end)
+
+	Test("getnamecallmethod", function(fn, R)
+		local hook = R("hookmetamethod")
+		if not hook then return Skip("Needs hookmetamethod") end
+		local probe = Instance.new("BindableEvent")
+		local method
+		local old
+		old = hook(probe, "__namecall", Wrap(function(self, ...)
+			if self == probe then method = fn() end
+			return old(self, ...)
+		end))
+		pcall(function() probe:Fire() end)
+		hook(probe, "__namecall", old)
+		probe:Destroy()
+		Expect(method == "Fire", "Namecall method was not captured")
+	end)
+
+	Test("setnamecallmethod", function(fn, R)
+		local hook = R("hookmetamethod")
+		if not hook then return Skip("Needs hookmetamethod") end
+		local probe = Instance.new("BindableEvent")
+		local received
+		local connection = probe.Event:Connect(function(value) received = value end)
+		local old
+		old = hook(probe, "__namecall", Wrap(function(self, ...)
+			if self == probe then fn("Fire") end
+			return old(self, ...)
+		end))
+		pcall(function() probe:SeptusAlias(7) end)
+		task.wait(0.15)
+		hook(probe, "__namecall", old)
+		connection:Disconnect()
+		probe:Destroy()
+		Expect(received == 7, "Namecall method was not replaced")
+	end)
+
+	Test("checkcaller", function(fn)
+		Expect(fn() == true, "Returned false for the executor thread")
+		local nested, spawned
+		coroutine.wrap(function() nested = fn() end)()
+		task.spawn(function() spawned = fn() end)
+		local ok, piped = pcall(fn)
+		Expect(nested == true and spawned == true and ok and piped == true, "Returned false inside nested threads")
+	end)
+
+	Group("Debug", "DB", "Debug library: upvalues, constants, prototypes and stack")
+
+	local function Upvalues()
+		local first, second = 1, "x"
+		return function() return first, second end
+	end
+
+	local function IndexOf(get, target, value)
+		for i = 1, 16 do
+			local ok, constant = pcall(get, target, i)
+			if ok and constant == value then return i end
+		end
+	end
+
+	Test("debug.getupvalue", function(fn)
+		local target = Upvalues()
+		Expect(fn(target, 1) == 1 and fn(target, 2) == "x", "Wrong upvalue values")
+	end)
+
+	Test("debug.getupvalues", function(fn)
+		local list = fn(Upvalues())
+		Expect(type(list) == "table" and list[1] == 1 and list[2] == "x", "Wrong upvalue table")
+	end)
+
+	Test("debug.setupvalue", function(fn)
+		local target = Upvalues()
+		fn(target, 1, 99)
+		Expect((target()) == 99, "Upvalue was not changed")
+	end)
+
+	Test("debug.getconstant", function(fn)
+		local function sample() return "septus_const", 1337 end
+		Expect(IndexOf(fn, sample, "septus_const") and IndexOf(fn, sample, 1337), "Constants were not found")
+	end)
+
+	Test("debug.getconstants", function(fn)
+		local function sample() return "septus_const", 1337 end
+		local list = fn(sample)
+		Expect(type(list) == "table", "Must return a table")
+		local text, number = false, false
+		for _, value in pairs(list) do
+			if value == "septus_const" then text = true elseif value == 1337 then number = true end
+		end
+		Expect(text and number, "Constants are missing")
+	end)
+
+	Test("debug.setconstant", function(fn, R)
+		local get = R("debug.getconstant")
+		if not get then return Skip("Needs debug.getconstant") end
+		local function sample() return "septus_const" end
+		local index = IndexOf(get, sample, "septus_const")
+		Expect(index, "Constant was not found")
+		fn(sample, index, "changed")
+		Expect(sample() == "changed", "Constant was not changed")
+	end)
+
+	Test("debug.getproto", function(fn)
+		local function outer()
+			local function inner() return 5 end
+			return inner
+		end
+		Expect(type(fn(outer, 1)) == "function", "Must return a function")
+	end)
+
+	Test("debug.getprotos", function(fn)
+		local function outer()
+			local function inner() return 5 end
+			return inner
+		end
+		local list = fn(outer)
+		Expect(type(list) == "table" and #list == 1 and type(list[1]) == "function", "Wrong prototype list")
+	end)
+
+	Test("debug.getstack", function(fn)
+		local marker = "septus" .. tostring(7)
+		local stack = fn(1)
+		Expect(type(stack) == "table", "Must return a table")
+		local found = false
+		for _, value in pairs(stack) do
+			if value == marker then found = true end
+		end
+		Expect(found and marker ~= "", "Stack values are not visible")
+	end, { optional = true })
+
+	Test("debug.setstack", function(fn, R)
+		local get = R("debug.getstack")
+		if not get then return Skip("Needs debug.getstack") end
+		local marker = "septus" .. tostring(7)
+		local slot
+		for index, value in pairs(get(1)) do
+			if value == marker then slot = index end
+		end
+		Expect(slot, "Stack slot was not found")
+		fn(1, slot, "changed")
+		Expect(marker == "changed", "Stack value was not changed")
+	end, { optional = true })
+
+	Test("debug.getinfo", function(fn)
+		local native, lua = fn(print), fn(function() end)
+		Expect(type(native) == "table" and native.what == "C", "C function was not reported as C")
+		Expect(type(lua) == "table" and lua.what == "Lua", "Lua function was not reported as Lua")
+		local current = fn(1)
+		Expect(type(current) == "table" and type(current.currentline) == "number" and current.currentline > 0, "Current line is not reported")
+	end)
+
+	Group("Instances", "IN", "Instance references, hidden properties, signals and interactions")
+
+	Test("cloneref", function(fn)
+		local original = Instance.new("Folder")
+		local reference = fn(original)
+		reference.Name = "SeptusRef"
+		local same = original.Name == "SeptusRef"
+		local distinct = reference ~= original
+		original:Destroy()
+		Expect(typeof(reference) == "Instance" and distinct, "Reference is not a distinct Instance")
+		Expect(same, "Reference does not point to the original")
+	end)
+
+	Test("compareinstances", function(fn, R)
+		local clone = R("cloneref")
+		local original, other = Instance.new("Folder"), Instance.new("Folder")
+		local reference = clone and clone(original) or original
+		local equal, different = fn(original, reference), fn(original, other)
+		original:Destroy()
+		other:Destroy()
+		Expect(equal == true, "References to one Instance are not equal")
+		Expect(different == false, "Different Instances are equal")
+	end)
+
+	Test("gethiddenproperty", function(fn)
+		local value, hidden = fn(Lighting, "Technology")
+		Expect(value ~= nil, "Hidden property was not read")
+		Expect(type(hidden) == "boolean", "Hidden flag is missing")
+	end)
+
+	Test("sethiddenproperty", function(fn, R)
+		local get = R("gethiddenproperty")
+		if not get then return Skip("Needs gethiddenproperty") end
+		local fire = Instance.new("Fire")
+		local ok, before = pcall(get, fire, "size_xml")
+		if ok and before ~= nil then
+			fn(fire, "size_xml", 12)
+			local after = get(fire, "size_xml")
+			fire:Destroy()
+			Expect(after == 12, "Hidden property was not changed")
+			return true
+		end
+		fire:Destroy()
+		local technology = get(Lighting, "Technology")
+		fn(Lighting, "Technology", technology)
+		Expect(get(Lighting, "Technology") == technology, "Hidden property was not preserved")
+	end)
+
+	Test("isscriptable", function(fn)
+		local fire = Instance.new("Fire")
+		local visible = fn(fire, "Heat")
+		fire:Destroy()
+		Expect(visible == true, "Scriptable property was reported hidden")
+	end, { optional = true })
+
+	Test("setscriptable", function(fn)
+		local fire = Instance.new("Fire")
+		local ok = pcall(fn, fire, "size_xml", true)
+		if not ok then
+			fire:Destroy()
+			return Skip("Test property is unavailable")
+		end
+		local readable = pcall(function() return fire.size_xml end)
+		fire:Destroy()
+		Expect(readable, "Property is still not scriptable")
+	end, { optional = true })
+
+	Test("getconnections", function(fn)
+		local event = Instance.new("BindableEvent")
+		local received
+		local function handler(value) received = value end
+		event.Event:Connect(handler)
+		local list = fn(event.Event)
+		Expect(type(list) == "table" and #list >= 1, "Connections are not listed")
+		local connection = list[1]
+		local ok, callback = pcall(function() return connection.Function end)
+		Expect(ok and callback == handler, "Connection does not expose its function")
+		connection:Fire(5)
+		task.wait(0.1)
+		Expect(received == 5, "Fire did not run the handler")
+		received = nil
+		connection:Disable()
+		event:Fire(6)
+		task.wait(0.1)
+		local blocked = received == nil
+		connection:Enable()
+		event:Fire(7)
+		task.wait(0.1)
+		event:Destroy()
+		Expect(blocked, "Disable did not stop the handler")
+		Expect(received == 7, "Enable did not restore the handler")
+	end)
+
+	Test("firesignal", function(fn)
+		local event = Instance.new("BindableEvent")
+		local first, second
+		event.Event:Connect(function(a, b) first, second = a, b end)
+		fn(event.Event, 7, "x")
+		task.wait(0.1)
+		event:Destroy()
+		Expect(first == 7 and second == "x", "Handler did not receive the arguments")
+	end)
+
+	Test("getcallbackvalue", function(fn)
+		local bindable = Instance.new("BindableFunction")
+		local callback = function() end
+		bindable.OnInvoke = callback
+		local same = fn(bindable, "OnInvoke") == callback
+		bindable:Destroy()
+		Expect(same, "Callback was not returned")
+	end, { optional = true })
+
+	local function Anchored(parent)
+		local part = Instance.new("Part")
+		part.Anchored, part.CanCollide, part.Transparency = true, false, 1
+		part.Parent = parent or Stage()
+		return part
+	end
+
+	Test("fireclickdetector", function(fn)
+		local part = Anchored()
+		local detector = Instance.new("ClickDetector")
+		detector.Parent = part
+		local fired = false
+		detector.MouseClick:Connect(function() fired = true end)
+		pcall(fn, detector, 0)
+		task.wait(0.1)
+		part:Destroy()
+		Expect(fired, "MouseClick did not fire")
+	end)
+
+	Test("firetouchinterest", function(fn)
+		local first, second = Anchored(), Anchored()
+		local count = 0
+		local function touched() count += 1 end
+		first.Touched:Connect(touched)
+		second.Touched:Connect(touched)
+		pcall(fn, first, second, 0)
+		task.wait(0.1)
+		pcall(fn, first, second, 1)
+		first:Destroy()
+		second:Destroy()
+		Expect(count > 0, "Touched did not fire")
+	end)
+
+	Test("fireproximityprompt", function(fn)
+		local part = Anchored()
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Parent = part
+		local fired = false
+		prompt.Triggered:Connect(function() fired = true end)
+		pcall(fn, prompt)
+		task.wait(0.1)
+		part:Destroy()
+		Expect(fired, "Triggered did not fire")
+	end)
+
+	Group("Files", "FS", "Workspace file system and custom assets")
+
+	Test("writefile", function(fn, R)
+		Clean()
+		fn(FILE, "septus")
+		local read = R("readfile")
+		local same = not read or read(FILE) == "septus"
+		Clean()
+		Expect(same, "Written content differs")
+	end)
+
+	Test("readfile", function(fn, R)
+		local write = R("writefile")
+		if not write then return Skip("Needs writefile") end
+		local text = "septus\n\0\xD0\xBF end"
+		Clean()
+		write(FILE, text)
+		local same = fn(FILE) == text
+		local missing = pcall(fn, FILE .. ".missing")
+		Clean()
+		Expect(same, "Content does not round-trip")
+		Expect(not missing, "Reading a missing file does not error")
+	end)
+
+	Test("appendfile", function(fn, R)
+		local write, read = R("writefile"), R("readfile")
+		if not (write and read) then return Skip("Needs writefile and readfile") end
+		Clean()
+		write(FILE, "sep")
+		fn(FILE, "tus")
+		local content = read(FILE)
+		Clean()
+		Expect(content == "septus", "Appended content is wrong")
+	end)
+
+	Test("isfile", function(fn, R)
+		local write, make = R("writefile"), R("makefolder")
+		if not write then return Skip("Needs writefile") end
+		Clean()
+		write(FILE, "x")
+		local present, missing = fn(FILE), fn(FILE .. ".none")
+		local onFolder = false
+		if make then
+			make(DIR)
+			onFolder = fn(DIR)
+		end
+		Clean()
+		Expect(present == true and missing == false, "File detection is wrong")
+		Expect(onFolder == false, "A folder was reported as a file")
+	end)
+
+	Test("isfolder", function(fn, R)
+		local make, write = R("makefolder"), R("writefile")
+		if not make then return Skip("Needs makefolder") end
+		Clean()
+		make(DIR)
+		local present, missing = fn(DIR), fn(DIR .. "_none")
+		local onFile = false
+		if write then
+			write(FILE, "x")
+			onFile = fn(FILE)
+		end
+		Clean()
+		Expect(present == true and missing == false, "Folder detection is wrong")
+		Expect(onFile == false, "A file was reported as a folder")
+	end)
+
+	Test("makefolder", function(fn, R)
+		local check = R("isfolder")
+		Clean()
+		fn(DIR)
+		fn(DIR .. "/nested")
+		local ok = not check or (check(DIR) and check(DIR .. "/nested"))
+		Clean()
+		Expect(ok, "Folders were not created")
+	end)
+
+	Test("listfiles", function(fn, R)
+		local make, write = R("makefolder"), R("writefile")
+		if not (make and write) then return Skip("Needs makefolder and writefile") end
+		Clean()
+		make(DIR)
+		write(DIR .. "/a.txt", "1")
+		write(DIR .. "/b.txt", "2")
+		local list = fn(DIR)
+		Clean()
+		Expect(type(list) == "table" and #list == 2, "Wrong number of entries")
+		Expect(type(list[1]) == "string" and (list[1]:find("a.txt", 1, true) or list[1]:find("b.txt", 1, true)), "Entries are not paths")
+	end)
+
+	Test("delfile", function(fn, R)
+		local write, check = R("writefile"), R("isfile")
+		if not (write and check) then return Skip("Needs writefile and isfile") end
+		Clean()
+		write(FILE, "x")
+		fn(FILE)
+		Expect(check(FILE) == false, "File still exists")
+	end)
+
+	Test("delfolder", function(fn, R)
+		local make, check = R("makefolder"), R("isfolder")
+		if not (make and check) then return Skip("Needs makefolder and isfolder") end
+		Clean()
+		make(DIR)
+		fn(DIR)
+		Expect(check(DIR) == false, "Folder still exists")
+	end)
+
+	Test("loadfile", function(fn, R)
+		local write = R("writefile")
+		if not write then return Skip("Needs writefile") end
+		Clean()
+		write(FILE, "return 7, ...")
+		local chunk = fn(FILE)
+		local a, b
+		if type(chunk) == "function" then a, b = chunk(9) end
+		write(FILE, "return +")
+		local broken, message = fn(FILE)
+		Clean()
+		Expect(a == 7 and b == 9, "Chunk did not run")
+		Expect(broken == nil and type(message) == "string", "Syntax errors are not reported")
+	end, { optional = true })
+
+	Test("getcustomasset|getsynasset", function(fn, R)
+		local write = R("writefile")
+		if not write then return Skip("Needs writefile") end
+		Clean()
+		write(FILE, "septus")
+		local asset = fn(FILE)
+		Clean()
+		Expect(type(asset) == "string" and asset:find("rbxasset", 1, true), "Wrong asset path")
+	end)
+
+	Group("Network", "NW", "HTTP requests and web sockets")
+
+	Test("request|http_request|syn.request|fluxus.request|http.request", function(fn)
+		local response = fn({ Url = "https://example.com", Method = "GET" })
+		Expect(type(response) == "table", "Must return a table")
+		Expect(response.StatusCode == 200 and response.Success ~= false, "Request failed")
+		Expect(type(response.Body) == "string" and response.Body:find("Example Domain", 1, true), "Body is not the real page")
+		Expect(type(response.Headers) == "table", "Headers are missing")
+	end, { label = "request", limit = 15 })
+
+	Test("game.HttpGet", function(fn)
+		local body = fn(game, "https://example.com")
+		Expect(type(body) == "string" and body:find("Example Domain", 1, true), "Body is not the real page")
+		Expect(not pcall(fn, game, "not a url"), "Invalid URLs do not error")
+	end, { label = "game:HttpGet", limit = 15 })
+
+	Detect("WebSocket.connect", { optional = true })
+
+	Group("Crypt", "CR", "Encoding, hashing, encryption and compression")
+
+	Test("crypt.base64encode|crypt.base64_encode|base64_encode|base64encode|crypt.base64.encode", function(fn)
+		Expect(fn("Hello") == "SGVsbG8=" and fn("septus") == "c2VwdHVz", "Wrong encoding")
+	end, { label = "base64encode" })
+
+	Test("crypt.base64decode|crypt.base64_decode|base64_decode|base64decode|crypt.base64.decode", function(fn)
+		Expect(fn("SGVsbG8=") == "Hello" and fn("c2VwdHVz") == "septus", "Wrong decoding")
+	end, { label = "base64decode" })
+
+	Test("crypt.hash", function(fn)
+		local digest = fn("a", "sha256")
+		Expect(type(digest) == "string" and digest:lower() == "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb", "sha256 result is wrong")
+	end)
+
+	Test("crypt.generatehash", function(fn)
+		local a, b, c = fn("septus"), fn("septus"), fn("septus2")
+		Expect(type(a) == "string" and #a > 0, "Hash is empty")
+		Expect(a == b and a ~= c, "Hash is not deterministic")
+	end)
+
+	Test("crypt.generatebytes", function(fn)
+		local a, b = fn(16), fn(16)
+		Expect(type(a) == "string" and #a > 0 and a ~= b, "Bytes are not random")
+	end)
+
+	Test("crypt.generatekey", function(fn)
+		local a, b = fn(), fn()
+		Expect(type(a) == "string" and #a > 0 and a ~= b, "Keys are not random")
+	end)
+
+	Test("crypt.encrypt", function(fn, R)
+		local decrypt, keygen = R("crypt.decrypt"), R("crypt.generatekey")
+		if not (decrypt and keygen) then return Skip("Needs crypt.decrypt and crypt.generatekey") end
+		local key = keygen()
+		local encrypted, iv = fn("septus", key)
+		Expect(type(encrypted) == "string" and encrypted ~= "septus", "Data was not encrypted")
+		Expect(decrypt(encrypted, key, iv) == "septus", "Round trip failed")
+	end)
+
+	Test("crypt.decrypt", function(fn, R)
+		local encrypt, keygen = R("crypt.encrypt"), R("crypt.generatekey")
+		if not (encrypt and keygen) then return Skip("Needs crypt.encrypt and crypt.generatekey") end
+		local key, other = keygen(), keygen()
+		local encrypted, iv = encrypt("septus", key)
+		Expect(fn(encrypted, key, iv) == "septus", "Round trip failed")
+		local ok, wrong = pcall(fn, encrypted, other, iv)
+		Expect(not ok or wrong ~= "septus", "Decrypts with a different key")
+	end)
+
+	Test("lz4compress", function(fn, R)
+		local decompress = R("lz4decompress")
+		if not decompress then return Skip("Needs lz4decompress") end
+		local text = string.rep("septus ", 40)
+		local packed = fn(text)
+		Expect(type(packed) == "string" and #packed < #text, "Data was not compressed")
+		Expect(decompress(packed, #text) == text, "Round trip failed")
+	end, { optional = true })
+
+	Group("Drawing", "DR", "Drawing library objects and properties")
+
+	for _, kind in ipairs({ "Line", "Square", "Circle", "Text", "Triangle", "Quad", "Image" }) do
+		Test("Drawing.new", function(fn)
+			local object = fn(kind)
+			Expect(object ~= nil, "Returned nil")
+			object.Visible = false
+			object.Color = Color3.fromRGB(10, 20, 30)
+			object.Transparency = 0.5
+			local color, alpha, visible = object.Color, object.Transparency, object.Visible
+			Dispose(object)
+			Expect(visible == false, "Visible does not persist")
+			Expect(typeof(color) == "Color3" and math.abs(color.R - 10 / 255) < 0.01, "Color does not persist")
+			Expect(math.abs(alpha - 0.5) < 0.01, "Transparency does not persist")
+		end, { label = "Drawing.new(" .. kind .. ")", optional = kind == "Image" })
+	end
+
+	Test("Drawing.new", function(fn)
+		local text = fn("Text")
+		text.Text = "Septus"
+		text.Size = 20
+		text.Position = Vector2.new(10, 20)
+		local content, size, position = text.Text, text.Size, text.Position
+		Dispose(text)
+		Expect(content == "Septus" and size == 20, "Text properties do not persist")
+		Expect(typeof(position) == "Vector2" and position.X == 10 and position.Y == 20, "Position does not persist")
+	end, { label = "Drawing.new (Text properties)" })
+
+	Test("Drawing.new", function(fn)
+		Expect(not pcall(fn, "SeptusInvalid"), "Unknown drawing types are accepted")
+	end, { label = "Drawing.new (invalid type)" })
+
+	Test("Drawing.Fonts", function(fn)
+		Expect(type(fn) == "table" and fn.UI ~= nil and fn.Monospace ~= nil, "Font table is incomplete")
+	end, { value = true })
+
+	Test("isrenderobj", function(fn, R)
+		local create = R("Drawing.new")
+		if not create then return Skip("Needs Drawing.new") end
+		local line = create("Line")
+		local yes, no = fn(line), fn({})
+		Dispose(line)
+		Expect(yes == true and no == false, "Drawing objects are not recognised")
+	end, { optional = true })
+
+	Test("setrenderproperty", function(fn, R)
+		local create, get = R("Drawing.new"), R("getrenderproperty")
+		if not (create and get) then return Skip("Needs Drawing.new and getrenderproperty") end
+		local line = create("Line")
+		fn(line, "Thickness", 3)
+		local value = get(line, "Thickness")
+		Dispose(line)
+		Expect(value == 3, "Property was not changed")
+	end, { optional = true })
+
+	Test("getrenderproperty", function(fn, R)
+		local create = R("Drawing.new")
+		if not create then return Skip("Needs Drawing.new") end
+		local line = create("Line")
+		line.Thickness = 4
+		local value = fn(line, "Thickness")
+		Dispose(line)
+		Expect(value == 4, "Property was not read")
+	end, { optional = true })
+
+	Detect("cleardrawcache", { optional = true })
+
+	Group("Input", "IP", "Mouse and keyboard simulation")
+
+	Test("mousemoverel", function(fn)
+		Expect(pcall(fn, 0, 0), "Call failed")
+	end)
+
+	Test("isrbxactive|iswindowactive", function(fn)
+		Expect(type(fn()) == "boolean", "Must return a boolean")
+	end)
+
+	Detect("mouse1click")
+	Detect("mouse1press")
+	Detect("mouse1release")
+	Detect("mouse2click", { optional = true })
+	Detect("mouse2press", { optional = true })
+	Detect("mouse2release", { optional = true })
+	Detect("mousemoveabs")
+	Detect("mousescroll", { optional = true })
+	Detect("keypress")
+	Detect("keyrelease")
+
+	Group("Actors", "AC", "Parallel Lua actors and communication channels")
+
+	Test("getactors", function(fn)
+		Expect(type(fn()) == "table", "Must return a table")
+	end, { optional = true })
+
+	Detect("run_on_actor", { optional = true })
+
+	Test("create_comm_channel", function(fn, R)
+		local id, event = fn()
+		Expect(id ~= nil and typeof(event) == "Instance", "Channel was not created")
+		local get = R("get_comm_channel")
+		Expect(not get or get(id) == event, "Channel cannot be fetched by id")
+	end, { optional = true })
+
+	Detect("get_comm_channel", { optional = true })
+
+	Group("Misc", "MS", "Clipboard, teleport queue and other utilities")
+
+	Detect("setclipboard|toclipboard|set_clipboard", { label = "setclipboard" })
+	Detect("setfpscap")
+	Detect("queue_on_teleport|queueonteleport", { label = "queue_on_teleport", optional = true })
+	Detect("saveinstance", { optional = true })
+	Detect("decompile", { optional = true })
+	Detect("messagebox", { optional = true })
+
+	Group("Anti-Fake", "AF", "Catches stub executors by cross-checking behaviour")
+
+	Probe("Closure identification", function(_, R)
+		local isC, isL, isX = R("iscclosure"), R("islclosure"), R("isexecutorclosure")
+		if not (isC and isL) then return Skip("Needs iscclosure and islclosure") end
+		local function native() end
+		Expect(isC(print) and isC(game.GetService) and not isC(native), "iscclosure results are inconsistent")
+		Expect(isL(native) and not isL(print), "islclosure results are inconsistent")
+		Expect(not isX or (isX(native) and not isX(print)), "isexecutorclosure cannot separate executor and game closures")
+	end)
+
+	Probe("debug.getinfo agrees with closure type", function(_, R)
+		local info, isC = R("debug.getinfo"), R("iscclosure")
+		if not (info and isC) then return Skip("Needs debug.getinfo and iscclosure") end
+		local function native() end
+		local nativeC, luaC = info(print).what == "C", info(native).what == "Lua"
+		Expect(nativeC == isC(print), "C closure types disagree")
+		Expect(luaC == not isC(native), "Lua closure types disagree")
+	end)
+
+	Probe("newcclosure integrity", function(_, R)
+		local wrap, isC, isX = R("newcclosure"), R("iscclosure"), R("isexecutorclosure")
+		if not wrap then return Skip("Needs newcclosure") end
+		local function original(...) return select("#", ...) end
+		local wrapped = wrap(original)
+		Expect(wrapped ~= original, "Returns the same function")
+		Expect(wrapped(1, nil, nil) == 3, "Varargs are not forwarded")
+		Expect(not isC or isC(wrapped), "Wrapper is not a C closure")
+		Expect(not isX or isX(wrapped), "Wrapper is not an executor closure")
+	end)
+
+	Probe("Metatable protection", function(_, R)
+		local raw = R("getrawmetatable")
+		if not raw then return Skip("Needs getrawmetatable") end
+		Expect(type(getmetatable(game)) == "string", "Game metatable is not locked")
+		local mt = raw(game)
+		Expect(type(mt) == "table" and type(mt.__index) == "function" and type(mt.__namecall) == "function", "Game metatable is incomplete")
+		Expect(raw("").__index == string, "String metatable is wrong")
+	end)
+
+	Probe("Read-only toggling", function(_, R)
+		local raw, set, get = R("getrawmetatable"), R("setreadonly"), R("isreadonly")
+		if not (raw and set and get) then return Skip("Needs getrawmetatable, setreadonly and isreadonly") end
+		local mt = raw(game)
+		local initial = get(mt)
+		set(mt, false)
+		local unlocked = get(mt)
+		set(mt, true)
+		local locked = get(mt)
+		set(mt, initial == true)
+		Expect(unlocked == false and locked == true, "Read-only state ignores setreadonly")
+	end)
+
+	Probe("Environment isolation", function(_, R)
+		local genv, renv = R("getgenv"), R("getrenv")
+		if not (genv and renv) then return Skip("Needs getgenv and getrenv") end
+		local executor, world = genv(), renv()
+		executor.__SeptusLeak = 1
+		local leaked = world.__SeptusLeak ~= nil
+		executor.__SeptusLeak = nil
+		Expect(executor ~= world, "Environments are the same table")
+		Expect(not leaked, "Executor globals leak into the game environment")
+	end)
+
+	Probe("Argument validation", function(_, R)
+		local names = { "readfile", "writefile", "getrawmetatable", "hookfunction", "setreadonly", "iscclosure", "getconnections", "firesignal", "newcclosure", "clonefunction" }
+		local checked, strict = 0, 0
+		for _, name in ipairs(names) do
+			local fn = R(name)
+			if fn then
+				checked += 1
+				if not pcall(fn) then strict += 1 end
+			end
+		end
+		if checked < 4 then return Skip("Too few functions to judge") end
+		Expect(strict / checked >= 0.7, string.format("%d of %d functions accept missing arguments", checked - strict, checked))
+	end)
+
+	Probe("Hook transparency", function(_, R)
+		local hook = R("hookfunction")
+		if not hook then return Skip("Needs hookfunction") end
+		local function target(...) return select("#", ...) end
+		local old = hook(target, function() return -1 end)
+		local hooked, original = target(1, 2), old(1, 2, 3)
+		local restore = R("restorefunction")
+		if restore then pcall(restore, target) end
+		Expect(hooked == -1, "Hook was not applied")
+		Expect(original == 3, "Original function lost its behaviour")
+	end)
+
+	Probe("Executor identity", function(_, R)
+		local identify, isX = R("identifyexecutor"), R("isexecutorclosure")
+		if not identify then return Skip("Needs identifyexecutor") end
+		local name, again = identify(), identify()
+		Expect(type(name) == "string" and #name > 0 and name == again, "Name is not stable")
+		Expect(not isX or isX(identify), "identifyexecutor is not an executor closure")
+	end)
+
+	Probe("File persistence", function(_, R)
+		local write, read, check, list, make = R("writefile"), R("readfile"), R("isfile"), R("listfiles"), R("makefolder")
+		if not (write and read and check) then return Skip("Needs writefile, readfile and isfile") end
+		Clean()
+		local data = "a\0b\n\255c"
+		write(FILE, data)
+		local same, exists = read(FILE) == data, check(FILE)
+		local listed = true
+		if list and make then
+			make(DIR)
+			write(DIR .. "/probe.bin", data)
+			listed = false
+			for _, path in ipairs(list(DIR)) do
+				if path:find("probe.bin", 1, true) then listed = true end
+			end
+		end
+		Clean()
+		Expect(same, "Binary data does not round-trip")
+		Expect(exists, "isfile does not see written files")
+		Expect(listed, "listfiles does not see written files")
+	end)
+
+	Lib.ExecClean = Clean
+end
+
+do
+	local Resolve = Lib.ResolveGlobal
+
+	local function Find(test)
+		for _, name in ipairs(test.names) do
+			local value = Resolve(name)
+			if value ~= nil and (test.value or type(value) == "function") then return value end
+		end
+	end
+
+	local function Evaluate(test)
+		local result = { name = test.label }
+		local fn = Find(test)
+		if not fn and #test.names > 0 then
+			result.status = test.optional and "skip" or "missing"
+			result.reason = test.optional and "Not supported by this executor" or "Function not found"
+			return result
+		end
+		if test.detect then
+			result.status, result.detected, result.reason = "pass", true, "Detected, not executed"
+			return result
+		end
+		local ok, value = Lib.Timed(function() return test.check(fn, Resolve) end, test.limit)
+		if not ok then
+			local message = tostring(value)
+			message = message:gsub("^.-:%d+: ", "")
+			result.status = "fail"
+			result.reason = message == "timed out" and "Timed out" or message:sub(1, 110)
+		elseif value == false then
+			result.status, result.reason = "fail", "Unexpected result"
+		elseif type(value) == "table" and value.skip then
+			result.status, result.reason = "skip", value.skip
+		else
+			result.status = "pass"
+		end
+		return result
+	end
+
+	local function Tally(group)
+		for _, result in ipairs(group.results) do
+			local status = result.status
+			if status == "pass" then
+				group.passed += 1
+			elseif status == "skip" then
+				group.skipped += 1
+			else
+				group.failed += 1
+			end
+		end
+	end
+
+	function Lib.BuildDevelopers(view)
 	local UIS = Services.UserInputService
 	local touch = UIS.TouchEnabled and not UIS.MouseEnabled
 	local COLLAPSED, CELL = 70, 46
@@ -6264,38 +7563,7 @@ function Lib.BuildWhatsNew(parent, order)
 	end)
 end
 
-local function AttachAccessory(part0, c0, handle, c1)
-		local weld = Instance.new("Weld")
-		weld.Name = "AccessoryWeld"
-		handle.CFrame = part0.CFrame * c0 * c1:Inverse()
-		weld.Part0, weld.Part1, weld.C0, weld.C1 = part0, handle, c0, c1
-		weld.Parent = handle
-	end
-
-	function Lib.SeatAccessory(accessory, character)
-		local handle = accessory:FindFirstChild("Handle")
-		if not handle or not handle:IsA("BasePart") then return end
-		local weld = handle:FindFirstChild("AccessoryWeld")
-		if weld and weld:IsA("JointInstance") and weld.Part0 and weld.Part1 and weld.Part0:IsDescendantOf(character) and weld.Part1:IsDescendantOf(character) then return end
-		if weld then weld:Destroy() end
-		local targets = {}
-		for _, object in ipairs(character:GetDescendants()) do
-			if object:IsA("Attachment") and not targets[object.Name] and object.Parent:IsA("BasePart") and not object:IsDescendantOf(accessory) and not object.Parent:FindFirstAncestorOfClass("Accessory") then
-				targets[object.Name] = object
-			end
-		end
-		for _, own in ipairs(handle:GetChildren()) do
-			local target = own:IsA("Attachment") and targets[own.Name]
-			if target then return AttachAccessory(target.Parent, target.CFrame, handle, own.CFrame) end
-		end
-		if handle:FindFirstChildWhichIsA("WrapLayer") then return end
-		local head = character:FindFirstChild("Head")
-		if head and head:IsA("BasePart") then
-			AttachAccessory(head, CFrame.new(0, head.Size.Y / 2, 0), handle, accessory.AttachmentPoint)
-		end
-	end
-
-	function Lib.BuildDiscordButton(parent)
+function Lib.BuildDiscordButton(parent)
 	local CODE = "GjMcEKnRQJ"
 	local URL = "https://discord.gg/" .. CODE
 	local ICON = ""
@@ -6399,9 +7667,7 @@ local function AttachAccessory(part0, c0, handle, c1)
 	end)
 end
 
-
-do
-	local HomeSection = Lib.Create("CanvasGroup", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false, Parent = UI.ContentArea })
+local HomeSection = Lib.Create("CanvasGroup", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false, Parent = UI.ContentArea })
 	UI.HomeSection = HomeSection
 
 	local HomeTitle = Lib.Create("TextLabel", { Size = UDim2.new(1, -30, 0, 30), Position = UDim2.new(0, 20, 0, 10), BackgroundTransparency = 1, Text = "Home", TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 20, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left })
@@ -6418,11 +7684,11 @@ do
 	local MakeTab, HomeViews
 	Lib.SwitchTab, MakeTab, HomeViews = Lib.CreateTabSystem(HomeSection, HomeTabs, "CurrentTab")
 
-	local View_Overview = MakeTab("Overview", 50)
-	local View_Account = MakeTab("Account", 95)
-	Lib.BuildDevelopers(MakeTab("Developers", 140))
-		Lib.BuildUpdateLog(MakeTab("Update Log", 185))
-	Lib.BuildDiscordButton(SideBar)
+		local View_Overview = MakeTab("Overview", 50)
+			local View_Account = MakeTab("Account", 95)
+		Lib.BuildDevelopers(MakeTab("Developers", 140))
+	Lib.BuildUpdateLog(MakeTab("Update Log", 185))
+		Lib.BuildDiscordButton(SideBar)
 	UI.HomeSearch = { SideBar, HomeTabs, HomeViews }
 
 	View_Overview = Lib.Create("ScrollingFrame", {
@@ -6688,6 +7954,8 @@ do
 	local AccountLayout = Lib.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = AccountScroll })
 	Lib.Create("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 8), Parent = AccountScroll })
 	Lib.BindCanvas(AccountScroll, 20)
+
+	local AvatarGlowRing, GlowTween
 	do
 	local AccRows = {}
 
@@ -6740,13 +8008,18 @@ do
 	local r1 = AccRow(78, 1)
 	local accountCell = AccCell(r1, 0, "Account")
 	local AvatarContainer = Lib.Create("Frame", { Size = UDim2.fromOffset(36, 36), Position = UDim2.fromOffset(18, 32), BackgroundTransparency = 1, Parent = accountCell })
+	AvatarGlowRing = Lib.Create("Frame", { Size = UDim2.new(1, 8, 1, 8), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 1, Visible = State.IsDecorActive, Parent = AvatarContainer, Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
 	Lib.Create("ImageLabel", { Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(25, 25, 25), Image = "rbxthumb://type=AvatarHeadShot&id=" .. App.Player.UserId .. "&w=150&h=150", ZIndex = 2, Parent = AvatarContainer, Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	GlowTween = Services.Tween:Create(AvatarGlowRing, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { BackgroundTransparency = 0.2, Size = UDim2.new(1, 10, 1, 10) })
+	AvatarGlowRing.BackgroundTransparency = 0.85
+	AvatarGlowRing.Size = UDim2.new(1, 4, 1, 4)
 	local AccDName = Lib.Create("TextLabel", { Size = UDim2.new(1, -78, 0, 18), Position = UDim2.fromOffset(64, 32), BackgroundTransparency = 1, Text = App.Player.DisplayName, TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 15, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = accountCell })
 	Lib.RegisterThemeText(AccDName, "Primary")
 	local AccUName = Lib.Create("TextLabel", { Size = UDim2.new(1, -78, 0, 14), Position = UDim2.fromOffset(64, 51), BackgroundTransparency = 1, Text = "@" .. App.Player.Name, TextColor3 = Color3.fromRGB(140, 140, 140), TextSize = 11, Font = Enum.Font.Gotham, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = accountCell })
 	Lib.RegisterThemeText(AccUName, "Secondary")
 	AccText(AccCell(r1, 1, "User ID", true), tostring(App.Player.UserId), 38, 15, true)
 	UI.AdvAccount = { Cell = accountCell, Avatar = AvatarContainer }
+	if Lib.Advent then Lib.Advent.RefreshProfile() end
 
 	local r2 = AccRow(66, 2)
 	AccText(AccCell(r2, 0, "Roblox Registered"), os.date("%d.%m.%Y", os.time() - (App.Player.AccountAge * 86400)), 34, 15, false)
@@ -6767,6 +8040,14 @@ do
 
 	local playCell = AccCell(r3, 1, "Total Playtime", true)
 	UI.PlaytimeTextLabel = AccText(playCell, string.format("%dh %dm", math.floor(State.TotalPlaytimeSeconds / 3600), math.floor((State.TotalPlaytimeSeconds % 3600) / 60)), 32, 17, true)
+	local playTrack = Lib.Create("Frame", { Size = UDim2.new(1, -32, 0, 4), Position = UDim2.fromOffset(16, 64), BackgroundColor3 = Lib.Palette.Primary, BackgroundTransparency = 0.88, BorderSizePixel = 0, Parent = playCell, Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	UI.PlaytimeBar = Lib.Create("Frame", { Size = UDim2.new(math.clamp(State.TotalPlaytimeSeconds / 36000, 0, 1), 0, 1, 0), BackgroundColor3 = Lib.Palette.Primary, BorderSizePixel = 0, Parent = playTrack, Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) }) })
+	local playHint = Lib.Create("TextLabel", { Size = UDim2.new(1, -32, 0, 12), Position = UDim2.fromOffset(16, 73), BackgroundTransparency = 1, Text = "10h achievement", TextColor3 = Color3.fromRGB(120, 120, 120), TextSize = 10, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Parent = playCell })
+	Lib.RegisterThemeText(playHint, "Secondary")
+	table.insert(Lib.ThemeHooks, function()
+		playTrack.BackgroundColor3 = Lib.Palette.Primary
+		UI.PlaytimeBar.BackgroundColor3 = Lib.Palette.Primary
+	end)
 
 	local executorName = "Unknown"
 	pcall(function()
@@ -6793,13 +8074,140 @@ do
 
 	end
 
-	
+	local DecorDropdownCard = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundColor3 = Color3.fromRGB(15, 15, 15), LayoutOrder = 5, ClipsDescendants = true, Parent = AccountScroll, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 8) }) })
+	Lib.RegisterThemeElement(DecorDropdownCard, "BackgroundColor3", 0.5)
+	local DecorStroke = Lib.Create("UIStroke", { Color = Color3.fromRGB(128, 128, 128), Transparency = 0.88, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = DecorDropdownCard })
+	DecorDropdownCard.MouseEnter:Connect(function() Lib.Tween(DecorStroke, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Transparency = 0.6 }) end)
+	DecorDropdownCard.MouseLeave:Connect(function() Lib.Tween(DecorStroke, 0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Transparency = 0.88 }) end)
+
 	Lib.BuildActivityCard(AccountScroll, 6)
 
+	local DecorHeaderBtn = Lib.Create("TextButton", { Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1, Text = "", Parent = DecorDropdownCard })
+	local DecorHeadTitle = Lib.Create("TextLabel", { Size = UDim2.new(1, -60, 1, 0), Position = UDim2.new(0, 15, 0, 0), BackgroundTransparency = 1, Text = "Profile Decorations", TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = DecorHeaderBtn })
+	Lib.RegisterThemeText(DecorHeadTitle, "Primary")
+
+	local DropdownArrow = Lib.Create("TextLabel", { Size = UDim2.fromOffset(30, 30), Position = UDim2.new(1, -40, 0.5, -15), BackgroundTransparency = 1, Text = "▼", TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 12, Font = Enum.Font.GothamMedium, Parent = DecorHeaderBtn })
+	Lib.RegisterThemeText(DropdownArrow, "Secondary")
+
+	local DecorItemsContainer = Lib.Create("Frame", { Size = UDim2.new(1, -30, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(0, 15, 0, 50), BackgroundTransparency = 1, Parent = DecorDropdownCard, Lib.Create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }) })
+	local PulseDecorItem = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 60), LayoutOrder = 0, BackgroundColor3 = Color3.fromRGB(22, 22, 22), Parent = DecorItemsContainer, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+	Lib.RegisterThemeElement(PulseDecorItem, "BackgroundColor3", 0.7)
+
+	local PulseTitle = Lib.Create("TextLabel", { Size = UDim2.new(1, -120, 0, 20), Position = UDim2.new(0, 12, 0, 10), BackgroundTransparency = 1, Text = "White Pulse Glow", TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 13, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = PulseDecorItem })
+	Lib.RegisterThemeText(PulseTitle, "Primary")
+
+	local PulseDescLabel = Lib.Create("TextLabel", { Size = UDim2.new(1, -120, 0, 18), Position = UDim2.new(0, 12, 0, 30), BackgroundTransparency = 1, Text = State.Ach_10Hours_Claimed and "Unlocked from 10 Hours Played" or "Locked (Reach 10h achievement)", TextColor3 = State.Ach_10Hours_Claimed and Color3.fromRGB(140, 140, 140) or Color3.fromRGB(220, 80, 80), TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = PulseDecorItem })
+	local ToggleDecorBtn = Lib.Create("TextButton", { Size = UDim2.fromOffset(80, 30), Position = UDim2.new(1, -90, 0.5, -15), BackgroundColor3 = State.IsDecorActive and Color3.fromRGB(46, 213, 115) or Color3.fromRGB(40, 40, 40), Text = State.IsDecorActive and "Equipped" or (State.Ach_10Hours_Claimed and "Equip" or "Locked"), TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 12, Font = Enum.Font.GothamBold, Parent = PulseDecorItem, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+
+	local function UpdateDecorButtonState()
+		if not State.Ach_10Hours_Claimed then
+			ToggleDecorBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+			ToggleDecorBtn.TextColor3 = Color3.fromRGB(120, 120, 120)
+			ToggleDecorBtn.Text = "Locked"
+			PulseDescLabel.Text = "Locked (Reach 10h achievement)"
+			PulseDescLabel.TextColor3 = Color3.fromRGB(220, 80, 80)
+		else
+			PulseDescLabel.Text = "Unlocked from 10 Hours Played"
+			PulseDescLabel.TextColor3 = Color3.fromRGB(140, 140, 140)
+			if State.IsDecorActive then
+				ToggleDecorBtn.BackgroundColor3 = Lib.GetActiveSwitchColor()
+				ToggleDecorBtn.TextColor3 = State.LightTheme and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 255, 255)
+				ToggleDecorBtn.Text = "Equipped"
+			else
+				ToggleDecorBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+				ToggleDecorBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+				ToggleDecorBtn.Text = "Equip"
+			end
+		end
+		AvatarGlowRing.Visible = State.IsDecorActive
+		if State.IsDecorActive then GlowTween:Play() else GlowTween:Pause() end
 	end
 
+	ToggleDecorBtn.MouseButton1Click:Connect(function()
+		Lib.PlayClick()
+		if not State.Ach_10Hours_Claimed then return end
+		State.IsDecorActive = not State.IsDecorActive
+		UpdateDecorButtonState()
+		Lib.SavePlaytimeData()
+	end)
 
-	do
+	local DecorLayout = DecorItemsContainer:FindFirstChildOfClass("UIListLayout")
+	local isDropdownOpen = false
+	local DecorRows = {}
+
+	local function DecorHeight()
+		return isDropdownOpen and 64 + DecorLayout.AbsoluteContentSize.Y or 50
+	end
+
+	local function RefreshAdventDecor()
+		local Adv = Lib.Advent
+		for _, row in ipairs(DecorRows) do row:Destroy() end
+		table.clear(DecorRows)
+		for index, reward in ipairs(Adv.Unlocked(Adv.DecorKinds)) do
+			local equipped = Adv.Equip[reward.kind] == reward.day
+			local row = Lib.Create("Frame", {
+				Name = "AdventDecoration", Size = UDim2.new(1, 0, 0, 52), BackgroundColor3 = Color3.fromRGB(22, 22, 22), LayoutOrder = index, Parent = DecorItemsContainer,
+				Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) })
+			})
+			Lib.RegisterThemeElement(row, "BackgroundColor3", 0.7)
+			DecorRows[index] = row
+
+			local swatch = Lib.Create("Frame", {
+				Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(10, 10), BackgroundColor3 = Color3.fromRGB(15, 15, 15), Parent = row,
+				Lib.Create("UICorner", { CornerRadius = UDim.new(0, 8) })
+			})
+			Lib.RegisterThemeElement(swatch, "BackgroundColor3", 0.5)
+			local tone = reward.color or reward.colors[1]
+			if reward.glyph then
+				Lib.Create("TextLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = reward.glyph, TextColor3 = tone, TextSize = 17, Font = Enum.Font.GothamBold, Parent = swatch })
+			else
+				Lib.Create("UIStroke", { Color = tone, Thickness = 2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Parent = swatch })
+			end
+
+			local title = Lib.Create("TextLabel", {
+				Size = UDim2.new(1, -150, 0, 18), Position = UDim2.fromOffset(52, 9), BackgroundTransparency = 1, Text = reward.name, TextColor3 = Color3.fromRGB(240, 240, 240),
+				TextSize = 13, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row
+			})
+			Lib.RegisterThemeText(title, "Primary")
+			local desc = Lib.Create("TextLabel", {
+				Size = UDim2.new(1, -150, 0, 14), Position = UDim2.fromOffset(52, 28), BackgroundTransparency = 1, Text = Adv.KindName[reward.kind] .. " - " .. (reward.tag or ("Day " .. reward.day)),
+				TextColor3 = Color3.fromRGB(140, 140, 140), TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = row
+			})
+			Lib.RegisterThemeText(desc, "Secondary")
+
+			local button = Lib.Create("TextButton", {
+				Size = UDim2.fromOffset(80, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0), AutoButtonColor = false,
+				BackgroundColor3 = equipped and Lib.GetActiveSwitchColor() or Color3.fromRGB(255, 255, 255), Text = equipped and "Equipped" or "Equip",
+				TextColor3 = equipped and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(0, 0, 0), TextSize = 12, Font = Enum.Font.GothamBold, Parent = row,
+				Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) })
+			})
+			button.MouseButton1Click:Connect(function()
+				Lib.PlayClick()
+				Adv.Use(reward)
+			end)
+		end
+	end
+
+	DecorLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if isDropdownOpen then Lib.Tween(DecorDropdownCard, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Size = UDim2.new(1, 0, 0, DecorHeight()) }) end
+	end)
+
+	if Lib.Advent then
+		table.insert(Lib.Advent.Listeners, RefreshAdventDecor)
+		RefreshAdventDecor()
+	end
+
+	DecorHeaderBtn.MouseButton1Click:Connect(function()
+		Lib.PlayClick()
+		isDropdownOpen = not isDropdownOpen
+		Lib.Tween(DropdownArrow, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Rotation = isDropdownOpen and 180 or 0 })
+		Lib.Tween(DecorDropdownCard, 0.25, Enum.EasingStyle.Cubic, Enum.EasingDirection.Out, { Size = UDim2.new(1, 0, 0, DecorHeight()) })
+	end)
+
+	
+end
+
+do
 	Lib.SearchItems, Lib.SearchGroups, Lib.SearchScrolls = {}, {}, {}
 
 	function Lib.SearchAdd(card, item, title)
@@ -8495,7 +9903,7 @@ do
 	local OPEN, CLOSE, FAST = TweenInfo.new(0.3, Quint, Out), TweenInfo.new(0.16, Quad, In), TweenInfo.new(0.12, Quad, Out)
 	local MAIN = { CurrentTab = "Home", CurrentFeaturesTab = "Features", CurrentSettingsTab = "Settings" }
 	local TABS = { "Home", "Features", "Settings" }
-	local BONUS = { Tab = 4, Action = 3, Waypoint = 3, Toggle = 2 }
+	local BONUS = { Tab = 2, Action = 3, Waypoint = 3, Toggle = 2 }
 	local REST = UDim2.fromScale(0.5, 0.14)
 
 	local palette = { Open = false }
@@ -11546,8 +12954,8 @@ do
 
 		local function Update()
 			local snow = 0
-			flakes.Rate = 0
-			glints.Rate = 0
+			flakes.Rate = 340 * snow * boost
+			glints.Rate = 12 * snow
 			strand.Visible = cfg.Garland
 		end
 		Update()
@@ -18789,7 +20197,7 @@ function Lib.CreateNewYearCore()
 			Sway = true, Sparkles = true, Glow = true, Garland = true, GarlandSpeed = 3,
 			Rainbow = false, Custom = false, Color = Color3.fromRGB(214, 28, 44)
 		},
-		Snow = { Enabled = false, Amount = 120, Area = 22, Height = 12, Speed = 6, Size = 0.18, Color = Color3.fromRGB(248, 248, 252) },
+		Snow = { Enabled = false, Amount = 0, Area = 22, Height = 12, Speed = 6, Size = 0.18, Color = Color3.fromRGB(248, 248, 252) },
 		Timer = { Enabled = false, Height = 3, Size = 18, Color = Color3.fromRGB(248, 248, 252) },
 		Fireworks = { Enabled = false, Interval = 3.5, Height = 26, Size = 100, Greeting = false }
 	}
@@ -19238,7 +20646,7 @@ function Lib.CreateNewYearCore()
 	end
 
 	local function nyText()
-		local ru = false
+		local ru = State.Language == "Русский"
 		local now = os.time()
 		local d = os.date("*t", now)
 		if d.month == 1 and d.day == 1 then
@@ -19399,7 +20807,7 @@ function Lib.CreateNewYearCore()
 		local char = player.Character
 		local head = char and char:FindFirstChild("Head")
 		if not head then return end
-		local list = PH_EN
+		local list = State.Language == "Русский" and PH_RU or PH_EN
 		local gui = Instance.new("BillboardGui")
 		gui.Adornee = head
 		gui.AlwaysOnTop = true
@@ -23180,7 +24588,7 @@ do
 	local Syncing, SaveToken = false, 0
 
 	local function Loc(en, ru)
-		return en
+		return State.Language == "Русский" and ru or en
 	end
 
 	local function Load()
@@ -24669,6 +26077,10 @@ function Lib.MakePlayerInspector(ctx)
 		if Persist and not State.Unloaded then task.spawn(Reapply, character) end
 	end)
 
+	Lib.C(Lib.PackEvent.Event, function()
+		if Persist and Persist.Pack and State.CurrentActiveBundle and not busy then Persist.Pack = nil end
+	end)
+
 	local function Esc(text)
 		return (text:gsub("[&<>]", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }))
 	end
@@ -25951,7 +27363,7 @@ do
 	local Step, PaintTime, RefreshKeys, RefreshPaths, PaintButtons, PaintTouch
 
 	local function Loc(en, ru)
-		return en
+		return State.Language == "Русский" and ru or en
 	end
 
 	local function Toggle(title, value)
@@ -26992,7 +28404,7 @@ do
 	local SaveToken = 0
 
 	local function Loc(en, ru)
-		return en
+		return State.Language == "Русский" and ru or en
 	end
 
 	local function Save()
@@ -27718,7 +29130,7 @@ do
 			if type(data.RTX) == "table" then Lib.RTXApply(data.RTX) end
 			local year = data.NewYear
 			if type(year) == "table" then
-				if type(year.Garland) == "boolean" then Lib.ToggleControls["Garland"].Set(year.Garland) end
+								if type(year.Garland) == "boolean" then Lib.ToggleControls["Garland"].Set(year.Garland) end
 				if type(year.Fireworks) == "boolean" then Lib.ToggleControls["Fireworks"].Set(year.Fireworks) end
 			end
 		end
@@ -27731,14 +29143,11 @@ do
 		State.Shader_Halloween = val
 		if val then Lib.ExclusiveShader("Halloween Nightmare") Lib.ApplyHalloweenShader() else Lib.ResetShaders() end
 	end)
-	Lib.CreateSettingToggleItem(ShadersGroup, "New Year Magic", "Winter night, a twinkling garland & fireworks", State.Shader_NewYear, function(val)
+	Lib.CreateSettingToggleItem(ShadersGroup, "New Year Magic", "Winter night, falling snow, a twinkling garland & fireworks", State.Shader_NewYear, function(val)
 		State.Shader_NewYear = val
 		if val then Lib.ExclusiveShader("New Year Magic") Lib.ApplyNewYearShader() else Lib.ResetShaders() end
 	end)
-	Lib.CreateSettingToggleItem(ShadersGroup, "Garland", "Twinkling lights across the top of the screen", State.NewYearCfg.Garland, function(val)
-		State.NewYearCfg.Garland = val
-		Lib.RefreshNewYear()
-	end)
+
 	Lib.CreateSettingToggleItem(ShadersGroup, "Fireworks", "Occasional fireworks over the screen", State.NewYearCfg.Fireworks, function(val)
 		State.NewYearCfg.Fireworks = val
 	end, true)
@@ -28670,6 +30079,43 @@ do
 		if State.ServerList.IsOpen then Lib.LoadServerList() end
 	end)
 end
+
+do
+	function Lib.MakeChipGroup(parentView, title, stateKey, options, callback, layoutOrder)
+		local Section = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = layoutOrder, Parent = parentView })
+		local secTitle = Lib.Create("TextLabel", { Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 5, 0, 0), BackgroundTransparency = 1, Text = title, TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = Section })
+		Lib.RegisterThemeText(secTitle, "Primary")
+
+		local Container = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.new(0, 0, 0, 28), BackgroundColor3 = Color3.fromRGB(20, 20, 20), Parent = Section, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 10) }), Lib.Create("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }) })
+		Lib.RegisterThemeElement(Container, "BackgroundColor3", 0.5)
+		Lib.Create("UIGridLayout", { CellSize = UDim2.fromOffset(115, 30), CellPadding = UDim2.fromOffset(8, 8), SortOrder = Enum.SortOrder.LayoutOrder, FillDirection = Enum.FillDirection.Horizontal, Parent = Container })
+
+		local btns = {}
+		for i, opt in ipairs(options) do
+			local isSel = (State[stateKey] == opt)
+			local btn = Lib.Create("TextButton", { Size = UDim2.fromOffset(115, 30), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = isSel and 0 or 1, Text = opt, TextColor3 = isSel and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(150, 150, 150), TextSize = 12, Font = Enum.Font.GothamMedium, LayoutOrder = i, Parent = Container, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) }) })
+			btns[opt] = btn
+
+			btn.MouseEnter:Connect(function()
+				if State[stateKey] ~= opt then Lib.Tween(btn, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextColor3 = Color3.fromRGB(220, 220, 220), BackgroundTransparency = 0.93 }) end
+			end)
+			btn.MouseLeave:Connect(function()
+				if State[stateKey] ~= opt then Lib.Tween(btn, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextColor3 = Color3.fromRGB(150, 150, 150), BackgroundTransparency = 1 }) end
+			end)
+			btn.MouseButton1Click:Connect(function()
+				Lib.PlayClick()
+				if State[stateKey] == opt then return end
+				State[stateKey] = opt
+				for o, b in pairs(btns) do
+					local sel = (o == opt)
+					Lib.Tween(b, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { BackgroundTransparency = sel and 0 or 1, TextColor3 = sel and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(150, 150, 150) })
+				end
+				callback(opt)
+			end)
+		end
+	end
+
+	end
 
 do
 	local Asset = game:GetService("AssetService")
@@ -29985,7 +31431,7 @@ function Lib.DeriveTheme(spec)
 end
 
 Lib.FeatureToggles = {
-	"Bunny Hop", "Box ESP", "Name ESP", "Health ESP", "Distance ESP", "Tool ESP", "Tracer ESP", "Off-Screen Arrows", "Head Dot", "View Direction Line", "Skeleton ESP", "Chams", "History ESP", "Gradient ESP", "Item ESP", "Hat", "Face Mask", "Halo", "Orbit", "New Year Hat", "New Year Timer", "New Year Fireworks", "Custom Crosshair", "Custom Mouse", "Boost FPS", "FullBright", "Remove Texture", "Part Deleted",
+	"Bunny Hop", "Box ESP", "Name ESP", "Health ESP", "Distance ESP", "Tool ESP", "Tracer ESP", "Off-Screen Arrows", "Head Dot", "View Direction Line", "Skeleton ESP", "Chams", "History ESP", "Gradient ESP", "Item ESP", "Hat", "Face Mask", "Halo", "Orbit", "New Year Hat", "New Year Snow", "New Year Timer", "New Year Fireworks", "Custom Crosshair", "Custom Mouse", "Boost FPS", "FullBright", "Remove Texture", "Part Deleted",
 	"No Fog", "Time Changer", "Ambient Color", "Atmosphere Tint", "Color Grade", "Bloom", "Custom Skybox", "Terrain Recolor", "World Recolor",
 	"Fly", "Anti Fling", "Anti Sit", "Anti Void", "Anti Stun", "Anti Ragdoll", "RTX Shader", "Cyberpunk Neon", "Silent Hill Fog", "Halloween Nightmare",
 	"Freecam", "Cinematic Mode", "Spectate Player", "Follow Player", "Bring Parts", "Complete Suspension", "Usual Lag", "Anti-AFK", "Noclip", "Invisibility", "Auto Reconnect", "Teleport Tool",
@@ -31060,7 +32506,7 @@ do
 	local function OpenThemeEditor(onAdd)
 		local LEFT_W, WIN_H, ROWS_Y, POPUP_W, POPUP_H = 380, 480, 184, 232, 240
 		local WIN_W = LEFT_W + 32
-		local alive = true
+		local alive, pending = true, false
 
 		local draft = {
 			Background = Color3.fromHex("282929"),
@@ -31072,29 +32518,6 @@ do
 		draft.Muted = draft.Text:Lerp(draft.Surface, 0.45)
 		draft.SwitchOff = draft.Item:Lerp(draft.Text, 0.12)
 
-		local backdrop = Lib.Create("TextButton", {
-			Name = "ThemeEditorBackdrop",
-			Size = UDim2.new(1, 0, 1, 0),
-			BackgroundTransparency = 1,
-			Text = "",
-			AutoButtonColor = false,
-			Visible = false,
-			ZIndex = 40,
-			Parent = UI.Main
-		})
-
-		local window = Lib.Create("Frame", {
-			Size = UDim2.fromOffset(WIN_W - 40, WIN_H - 40),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = Lib.Theme.Card,
-			ClipsDescendants = true,
-			ZIndex = 41,
-			Parent = backdrop,
-			Lib.Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
-			Lib.Create("UIStroke", { Color = Color3.fromRGB(70, 70, 70), Thickness = 1, Transparency = 0.5 })
-		})
-		Lib.RegisterThemeElement(window, "BackgroundColor3", 0.5)
 
 		local function Label(parent, text, size, position, textSize, role, align)
 			local label = Lib.Create("TextLabel", {
@@ -31136,6 +32559,7 @@ do
 		end
 
 		Label(window, "New Theme", UDim2.new(0, 290, 0, 24), UDim2.fromOffset(78, 17), 18, "Primary")
+		Label(window, "Preview updates live. Press Add to save.", UDim2.new(0, 290, 0, 16), UDim2.fromOffset(78, 42), 11, "Secondary")
 		Label(window, "NAME", UDim2.new(0, LEFT_W - 32, 0, 14), UDim2.fromOffset(16, 76), 10, "Secondary")
 
 		local nameBox = Lib.Create("TextBox", {
@@ -31183,7 +32607,7 @@ do
 			hexBoxes[key].Text = "#" .. color:ToHex()
 			if iconCells[key] then iconCells[key].BackgroundColor3 = color end
 			if not fromPicker and picker.Key == key then LoadPicker(color) end
-					end
+		end
 
 		local catcher = Lib.Create("TextButton", {
 			Size = UDim2.new(1, 0, 1, 0),
@@ -32347,6 +33771,7 @@ do
 
 	local StartupGroup = Lib.CreateFeatureGroup(Pages.Interface, "Startup", 1)
 	Lib.SearchGroups[StartupGroup] = true
+	
 
 	local NotificationSettingsGroup = Lib.CreateFeatureGroup(Pages.Notifications, "Notification System", 1)
 	Lib.SearchGroups[NotificationSettingsGroup] = true
@@ -33116,6 +34541,7 @@ do
 					if type(pair[2]) == "number" then Lib.SliderControls[pair[1]](pair[2]) end
 				end
 				for _, pair in ipairs({
+					{ "Background Gradient", data.Gradient }, { "Animated Gradient", data.Spin },
 					{ "Twinkling Stars", data.Twinkle }, { "Shooting Stars", data.Shooting }, { "Floating Particles", data.Particles }
 				}) do
 					if type(pair[2]) == "boolean" then Lib.ToggleControls[pair[1]].Set(pair[2]) end
@@ -33371,7 +34797,8 @@ do
 	Rebuild()
 end
 	Lib.BuildMusic(Lib.CreateFeatureGroup(Pages.Interface, "Music", 8))
-	
+
+
 	task.spawn(function()
 		while not State.Unloaded do
 			local isVideo = UI.CustomBgVideoGroup.Visible
@@ -34306,7 +35733,6 @@ do
 		for index = 1, #KEYS do
 			local key = KEYS[index]
 			local section = UI[key .. "Section"]
-			if not section then continue end
 			if key == tab then
 				local fresh = not section.Visible or section.GroupTransparency > 0.98
 				if fresh then
@@ -34343,6 +35769,9 @@ function Lib.FitMenuScale(cap)
 	return math.clamp(math.min(fit, math.clamp(view.Y / 1080, 0.8, 1), cap or math.huge), 0.35, 1)
 end
 
+-- Full-screen CanvasGroups are rasterised into a size-limited texture, which turns the loading screen
+-- into mush on wide / high-resolution monitors. Above this size the root is a plain Frame instead
+-- and the fade is emulated by tweening the transparency of its descendants.
 Lib.Version.Check()
 Lib.RecalculateNavPositions()
 Lib.SwitchTab("Overview")
@@ -34359,6 +35788,8 @@ UI.Main.Visible = true
 Lib.MenuBlurSet(true)
 if UI.SHToggleButton then UI.SHToggleButton.Visible = true end
 Lib.Version.Start()
+
+PlayCinematicIntro(StartLoadingSequence)
 
 do
 	local lastT, frames = tick(), 0
@@ -34681,6 +36112,25 @@ do
 		end
 	end
 
+	local function Snow(st, rng, count)
+		Stream(st, rng, { count = count, min = 2, max = 3, colors = { SNOW_WHITE }, alpha = 0.1, spread = 0.4, drift = 0.14, dur = { 2.2, 4.4 } })
+	end
+
+	local function Cap(st)
+		local cap = Lib.Create("Frame", {
+			Name = "WinterCap", Size = UDim2.new(st.cap, 0, 0, 5), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 1),
+			BackgroundColor3 = SNOW_WHITE, BorderSizePixel = 0, ZIndex = 125, Parent = st.over,
+			Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+		})
+		for _, bump in ipairs({ { 0.2, 6 }, { 0.58, 8 }, { 0.82, 5 } }) do
+			Lib.Create("Frame", {
+				Size = UDim2.fromOffset(bump[2], bump[2]), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(bump[1], 0.9),
+				BackgroundColor3 = SNOW_WHITE, BorderSizePixel = 0, ZIndex = 125, Parent = cap,
+				Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+			})
+		end
+	end
+
 	local function Twinkle(st, rng, count, colors, y0, y1, size)
 		for i = 1, N(st, count) do
 			local star = Dot(
@@ -34779,6 +36229,8 @@ do
 
 	DECOR.winter = {
 		build = function(st, rng)
+			Snow(st, rng, 5)
+			Cap(st)
 		end
 	}
 
@@ -34787,6 +36239,8 @@ do
 		build = function(st, rng)
 			Glow(st, C3(90, 255, 190), true, 0.84, 0.93, 2.6)
 			Twinkle(st, rng, 4, { C3(255, 255, 255), C3(255, 244, 200) }, 0.12, 0.6, 2)
+			Snow(st, rng, 5)
+			Cap(st)
 		end
 	}
 
@@ -34831,6 +36285,8 @@ do
 				drift = 0.08, dur = { 5, 8 }, rise = true
 			})
 			Twinkle(st, rng, 3, { C3(255, 236, 170) }, 0.15, 0.85, 2)
+			Snow(st, rng, 3)
+			Cap(st)
 		end
 	}
 
@@ -34862,6 +36318,8 @@ do
 		build = function(st, rng)
 			Drips(st, rng, 5, C3(205, 240, 255), 3, 7, 13)
 			Twinkle(st, rng, 3, { C3(160, 240, 255), C3(255, 255, 255) }, 0.5, 0.9, 4)
+			Snow(st, rng, 3)
+			Cap(st)
 		end
 	}
 
@@ -34891,6 +36349,7 @@ do
 				count = 3, min = 3, max = 4, colors = { SNOW_WHITE }, alpha = 0.3, drift = 0.08, shift = -0.2, x0 = 0.3, x1 = 1,
 				dur = { 2, 3.5 }
 			})
+			Cap(st)
 		end
 	}
 
