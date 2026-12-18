@@ -10287,6 +10287,9 @@ do
 	
 	Lib.BuildActivityCard(AccountScroll, 6)
 
+	end
+end
+
 	do
 	Lib.SearchItems, Lib.SearchGroups, Lib.SearchScrolls = {}, {}, {}
 
