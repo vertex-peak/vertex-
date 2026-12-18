@@ -4426,7 +4426,11 @@ do
 			local isActive, isHover = c.active == i, c.hover == i
 			Go(elem.Container, 0.25, Cubic, { Position = UDim2.new(0.5, x, 0, 3), Size = UDim2.fromOffset(SEGMENT_WIDTH, 28), BackgroundTransparency = 1 }, instant)
 			Go(elem.Icon, 0.15, Quad, { ImageTransparency = 1, Position = UDim2.new(0.5, -9, 0.5, -9), Size = UDim2.fromOffset(18, 18) }, instant)
-			Go(elem.Text, 0.2, Quad, { TextTransparency = 0, TextColor3 = (isActive or isHover) and c.primary or c.secondary }, instant)
+			Go(elem.Text, 0.2, Quad, {
+				Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(1, 1),
+				TextXAlignment = Enum.TextXAlignment.Center,
+				TextTransparency = 0, TextColor3 = (isActive or isHover) and c.primary or c.secondary
+			}, instant)
 			Go(elem.Line, 0.15, Quad, { Size = UDim2.fromOffset(0, 0) }, instant)
 			if isActive then activeX = x end
 			x = x + SEGMENT_WIDTH
@@ -4507,19 +4511,6 @@ do
 			ScaleType = Enum.ScaleType.Fit,
 			Parent = TabFrame
 		})
-		local iconFallback = Lib.Create("TextLabel", {
-			Name = "IconFallback", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
-			Text = tab.id == "Home" and "⌂" or tab.id == "Features" and "◇" or "⚙",
-			TextSize = 16, Font = Enum.Font.GothamMedium, TextColor3 = TabIcon.ImageColor3,
-			Visible = false, Parent = TabIcon
-		})
-		TabIcon:GetPropertyChangedSignal("IsLoaded"):Connect(function()
-			iconFallback.Visible = not TabIcon.IsLoaded
-		end)
-		TabIcon:GetPropertyChangedSignal("ImageColor3"):Connect(function()
-			iconFallback.TextColor3 = TabIcon.ImageColor3
-		end)
-		if not TabIcon.IsLoaded then iconFallback.Visible = true end
 
 		local TabText = Lib.Create("TextLabel", {
 			Size = UDim2.new(1, -30, 1, 0),
@@ -4547,7 +4538,6 @@ do
 		UI.NavElements[i] = {
 			Container = TabFrame,
 			Icon = TabIcon,
-			IconFallback = iconFallback,
 			Text = TabText,
 			Line = TabLine,
 			Corner = TabCorner,
