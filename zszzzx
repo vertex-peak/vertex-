@@ -1647,7 +1647,7 @@ function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch, sideWidth)
 			TextXAlignment = Enum.TextXAlignment.Left,
 			Parent = sideBar,
 			Lib.Create("UICorner", { CornerRadius = UDim.new(0, 7) }),
-			Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 12) })
+			Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, iconId and 31 or 12) })
 		})
 
 		local view = Lib.Create("CanvasGroup", {
@@ -1665,13 +1665,11 @@ function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch, sideWidth)
 
 		if iconId then
 			local icon = Lib.Create("ImageLabel", {
-				Size = UDim2.fromOffset(16, 16), Position = UDim2.new(0, 0, 0.5, -8), BackgroundTransparency = 1,
+				Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, 11, 0.5, -6), BackgroundTransparency = 1,
 				Image = "rbxassetid://" .. iconId, ImageColor3 = btn.TextColor3, ScaleType = Enum.ScaleType.Fit, Parent = btn
 			})
 			icons[name] = icon
-			local function Place() icon.Position = UDim2.new(0, btn.TextBounds.X + 8, 0.5, -8) end
-			btn:GetPropertyChangedSignal("TextBounds"):Connect(Place)
-			Place()
+			
 		end
 
 		btn.MouseEnter:Connect(function()
@@ -2522,20 +2520,20 @@ end)
 UI.MainCorner = Lib.Create("UICorner", { CornerRadius = UDim.new(0, State.CornerRadius) })
 
 UI.HeaderIcon = Lib.Create("ImageLabel", {
-	Size = UDim2.fromOffset(45, 45),
-	Position = UDim2.fromOffset(14, 7),
+	Size = UDim2.fromOffset(24, 24),
+	Position = UDim2.fromOffset(14, 14),
 	BackgroundTransparency = 1,
 	Image = "rbxassetid://74736110237331",
 	ScaleType = Enum.ScaleType.Fit
 })
 
 UI.HeaderLogo = Lib.Create("TextLabel", {
-	Size = UDim2.fromOffset(132, 39),
-	Position = UDim2.fromOffset(62, 10),
+	Size = UDim2.fromOffset(112, 30),
+	Position = UDim2.fromOffset(44, 13),
 	BackgroundTransparency = 1,
 	Text = "VERTEX",
 	TextColor3 = Color3.fromRGB(245, 245, 245),
-	TextSize = 16,
+	TextSize = 14,
 	Font = Enum.Font.GothamBlack,
 	TextXAlignment = Enum.TextXAlignment.Left
 })
@@ -5323,7 +5321,6 @@ function Lib.BuildUpdateLog(view)
 				"Adding a theme change animation: a Wave that spreads from the cursor or a Sweep that glides across the window, with a Theme Transition choice in Appearance > Theme.",
 				"Adding player selection to ESP: choose Only Selected or All Except Selected players in ESP settings and pick the players from a list with avatars, search, All and Clear.",
 				"Adding item selection to Item ESP: choose Only Selected or All Except Selected items and pick them from a live list of found items grouped by name.",
-				"Adding the Body section to Marketplace: Hair, Heads and Full Bodies with an All switch, Preview, Wear, search, Saved and Body Folders, plus filters by type, popularity, favorites, price, creator, newness and best selling.",
 				"Adding Best Selling sorting to Emotes, Accessories and Clothing, and renaming Collections in Marketplace to Emotes Folders.",
 				"Adding a details menu to Marketplace > Emotes and Animation Packs: press a card to open a window with a copy of your avatar playing the emote or pack and the Wheel, Collections and Favorite buttons. For animation packs you can preview every animation (idle, walk, run, jump, fall, climb, swim) and wear each of them separately instead of the whole pack.",
 				"Adding undo to Part Deleted: Ctrl+Z brings back the last deleted part, and a Deleted Parts window (gear next to Part Deleted) lists the deleted parts with Restore for each one, Restore All and Forget All. Parts are now hidden instead of destroyed, the list keeps the latest 100. Commands: undelete [all].",
@@ -5335,7 +5332,6 @@ function Lib.BuildUpdateLog(view)
 				"Adding Emote Wheel with two designs: a Radial wheel that opens on a keybind (hold and release the key or click an emote) and a Windows 11 style Taskbar at the bottom center of the screen, outside the hub window.",
 				"Adding the Wheel tab to Marketplace: assign up to eight emotes from Saved and Recent, switch the design, set the wheel size, taskbar offset and auto-hide, and turn on a draggable on-screen button for touch devices.",
 				"Adding Emote Wheel, Outfit: Next, Outfit: Previous and Outfit: Take Off All to Settings > Binds.",
-				"Adding the Clothing section to Marketplace: shirts, T-shirts, sweaters, jackets, pants, dresses and skirts, bodysuits, shorts, shoes and classic clothing with search, Try on, Wear, Saved and filters by category, price, popularity, favorites, newness and creator.",
 				"Reworked Follow in Features > Players: four modes (Snap, Smooth, Walk and Orbit), position presets (Behind, Front, Left, Right, Above), a facing option, and Follow now resumes by itself when the player you follow leaves and rejoins. Everything is in Follow Settings and Follow Mode Tuning.",
 				"Fixed Home > Account: playtime, first launch and activity are now stored separately for every Roblox account, so switching to another account and back no longer resets them. The data of the account that used the hub last is carried over automatically.",
 				"Adding the Mode (All, Free, Paid) and Key system (All, No key, Key only) filters to Scripts > Filters: they work with every connected service, and paid scripts now get a Paid badge.",
@@ -5415,7 +5411,6 @@ function Lib.BuildUpdateLog(view)
 				"Adding the Slow Crawl style to Complete Suspension: others see your character running very slowly forward, as if the connection is weak or the game is lagging, while you really move at full speed; the old run in place mode stays as the In Place style, and Crawl Speed, Crawl Update, Crawl Send Time and Max Lag Distance can be adjusted.",
 				"Adding safe points to Waypoints in Features > Teleport: mark any point as Safe or save a new one with the Save Safe Waypoint bind, and Anti Void returns you to the nearest safe point instead of your last position; a point in the list also teleports you when you click its name.",
 				"Complete Suspension now shows you a translucent copy of your character exactly where and how other players see it; it can be turned off with Show Fake Copy in its settings.",
-				"Adding Favorites: every function in Features now has a star, and starred functions appear in the new Favorites tab at the top with quick switches, a search field and their binds; favorites are saved to SeptusHub_Favorites.json.",
 				"Fixing scrolling and card sizes on the mobile version: every page, list and the What's New and Update Log cards now take the menu scale into account, so all features, servers, configs and release notes can be reached.",
 				"Reworked the Advent Calendar: every claimed reward is now kept forever in its own section, with themes and colours in Settings > Appearance > Theme and badges, profile frames, avatar frames and cursor effects in Home > Account > Profile Decorations, so there is no need to switch back and forth to apply them.",
 				"The six Advent themes are now full themes with their own decorations: a starry night with an aurora and snowy hills for Silent Night, candy stripes and spinning lollipops for Candy Cane, a pine garland and trees for Evergreen, icing, gumdrops and a gingerbread man for Gingerbread, swaying ornaments and warm bokeh for Christmas Eve, and streamers, confetti, sparkles and rising bubbles for New Year Gold.",
@@ -7991,52 +7986,6 @@ do
 		item.LayoutOrder = index
 	end
 
-	Lib.Fav = { Stars = {}, Dirty = true }
-
-	function Lib.FavStore()
-		local fav = Lib.Fav
-		if not fav.Store then fav.Store = Lib.MakeStore("SeptusHub_Favorites.json") end
-		return fav.Store
-	end
-
-	function Lib.FavToggle(title)
-		local fav = Lib.Fav
-		local on = Lib.FavStore().Toggle(title, true)
-		local glyph = fav.Stars[title]
-		if glyph then
-			Lib.Tween(glyph, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextColor3 = on and Color3.fromRGB(255, 200, 40) or Color3.fromRGB(110, 110, 110) })
-		end
-		fav.Dirty = true
-		return on
-	end
-
-	function Lib.FavAttach(card, item, title, titleLabel, descLabel)
-		if not Lib.SearchGroups[card] then return end
-		titleLabel.Size = UDim2.new(1, -132, 0, 20)
-		descLabel.Size = UDim2.new(1, -132, 0, 16)
-		local gold, grey = Color3.fromRGB(255, 200, 40), Color3.fromRGB(110, 110, 110)
-		local glyph = Lib.Create("TextLabel", {
-			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "\u{2605}", TextSize = 17, Font = Enum.Font.GothamBold,
-			TextColor3 = Lib.FavStore().Has(title) and gold or grey
-		})
-		local button = Lib.Create("ImageButton", {
-			Name = "FavStar", Size = UDim2.fromOffset(24, 24), Position = UDim2.new(1, -126, 0.5, -12), BackgroundTransparency = 1,
-			AutoButtonColor = false, Image = "", Parent = item, glyph
-		})
-		Lib.Fav.Stars[title] = glyph
-		button.MouseEnter:Connect(function()
-			Lib.Tween(glyph, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextSize = 20 })
-		end)
-		button.MouseLeave:Connect(function()
-			Lib.Tween(glyph, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextSize = 17 })
-		end)
-		button.MouseButton1Click:Connect(function()
-			Lib.PlayClick()
-			local on = Lib.FavToggle(title)
-			Lib.Notify({ Title = title, Text = on and "Added to Favorites" or "Removed from Favorites" })
-		end)
-	end
-
 	function Lib.CreateFeatureGroup(parentScroll, title, layoutOrder)
 		local GroupContainer = Lib.Create("Frame", {
 			Size = UDim2.new(1, 0, 0, 0),
@@ -8171,7 +8120,6 @@ do
 			Lib.Notify({ Title = title, Text = state and "Enabled" or "Disabled" })
 		end)
 
-		Lib.FavAttach(parentCard, Item, title, titleLabel, descLabel)
 		Lib.SearchAdd(parentCard, Item, title)
 		return Item
 	end
@@ -8192,7 +8140,7 @@ do
 		button.MouseButton1Click:Connect(function() Lib.PlayClick(); opened=not opened; menu.Visible=opened; menu.Size=UDim2.new(1,0,0,opened and math.min(#(options or {})*28,140) or 0) end)
 		if not isLast then Lib.Create("Frame", { Size=UDim2.new(1,-28,0,1), Position=UDim2.new(0,14,1,-1), BackgroundColor3=Color3.fromRGB(25,25,25), BorderSizePixel=0, Parent=item }) end
 		Lib.ChoiceControls[title] = { Item=item, Get=function() return value end, Set=set, Options=options }
-		Lib.FavAttach(parentCard,item,title,titleLabel,descLabel) Lib.SearchAdd(parentCard,item,title)
+		Lib.SearchAdd(parentCard,item,title)
 		return Lib.ChoiceControls[title]
 	end
 
@@ -10324,157 +10272,6 @@ function Lib.BuildBrowseSearch(view, scroll, bottom, placeholder, onQuery)
 	return api
 end
 
-
-function Lib.BuildFavorites(view)
-	local Create = Lib.Create
-	local fav, store = Lib.Fav, Lib.FavStore()
-	local rows, query, wasVisible, clock = {}, "", false, 0
-
-	Lib.MakeSearchBox(view, "Search favorites", UDim2.fromOffset(8, 0), UDim2.new(1, -16, 0, 30), 0.4, function(text)
-		query = Lib.Lower(text)
-		fav.Dirty = true
-	end)
-
-	local scroll = Create("ScrollingFrame", {
-		Size = UDim2.new(1, 0, 1, -38), Position = UDim2.fromOffset(0, 38), BackgroundTransparency = 1, ScrollBarThickness = 2,
-		ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100), BorderSizePixel = 0, Parent = view,
-		Create("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }),
-		Create("UIPadding", { PaddingTop = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 15) })
-	})
-	Lib.BindCanvas(scroll, 20)
-
-	local group = Lib.CreateFeatureGroup(scroll, "Quick Access", 1)
-	local empty = Create("TextLabel", {
-		Size = UDim2.new(1, 0, 0, 64), BackgroundTransparency = 1, Text = "", TextColor3 = Color3.fromRGB(130, 130, 130), TextSize = 13,
-		Font = Enum.Font.GothamMedium, TextWrapped = true, LayoutOrder = 2, Parent = scroll
-	})
-	Lib.RegisterThemeText(empty, "Secondary")
-
-	local function Paint(row, control, animate)
-		local on = control.Get()
-		row.On = on
-		Lib.SetSwitch(row.Bg, row.Knob, on, on and Lib.GetActiveSwitchColor() or Lib.Palette.SwitchOff, animate)
-	end
-
-	local function Row(title)
-		local row = rows[title]
-		if row then return row end
-		local frame = Create("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1, Parent = group })
-		local name = Create("TextLabel", {
-			Size = UDim2.new(1, -176, 0, 20), Position = UDim2.fromOffset(14, 7), BackgroundTransparency = 1, Text = title, TextColor3 = Color3.fromRGB(240, 240, 240),
-			TextSize = 13, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = frame
-		})
-		Lib.RegisterThemeText(name, "Primary")
-		local desc = Create("TextLabel", {
-			Size = UDim2.new(1, -176, 0, 16), Position = UDim2.fromOffset(14, 26), BackgroundTransparency = 1, Text = "", TextColor3 = Color3.fromRGB(130, 130, 130),
-			TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = frame
-		})
-		Lib.RegisterThemeText(desc, "Secondary")
-		local key = Create("TextLabel", {
-			AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(0, 20), AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(1, -108, 0.5, 0),
-			BackgroundColor3 = Lib.Theme.Item, Text = "", TextColor3 = Color3.fromRGB(220, 220, 220), TextSize = 10, Font = Enum.Font.GothamBold, Visible = false, Parent = frame,
-			Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
-			Create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
-		})
-		Lib.RegisterThemeElement(key, "BackgroundColor3", 0.7)
-		Lib.RegisterThemeText(key, "Primary")
-		local star = Create("ImageButton", {
-			Size = UDim2.fromOffset(24, 24), Position = UDim2.new(1, -100, 0.5, -12), BackgroundTransparency = 1, AutoButtonColor = false, Image = "", Parent = frame,
-			Create("TextLabel", {
-				Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "\u{2605}", TextSize = 17, Font = Enum.Font.GothamBold, TextColor3 = Color3.fromRGB(255, 200, 40)
-			})
-		})
-		local bg = Create("TextButton", {
-			Size = UDim2.fromOffset(40, 22), Position = UDim2.new(1, -54, 0.5, -11), BackgroundColor3 = Lib.Palette.SwitchOff, Text = "", AutoButtonColor = false, Parent = frame,
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-		})
-		local knob = Create("Frame", {
-			Size = UDim2.fromOffset(16, 16), Position = Lib.SwitchPos.Off, BackgroundColor3 = Color3.new(1, 1, 1), Parent = bg,
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-		})
-		Create("Frame", { Size = UDim2.new(1, -28, 0, 1), Position = UDim2.new(0, 14, 1, -1), BackgroundColor3 = Color3.fromRGB(25, 25, 25), BorderSizePixel = 0, Parent = frame })
-		Lib.BindSwitchPress(bg, knob)
-		row = { Frame = frame, Name = name, Desc = desc, Key = key, Bg = bg, Knob = knob, On = false }
-		Lib.RegisterSwitch(bg, function() return row.On end, function()
-			Lib.SetSwitch(bg, knob, row.On, row.On and Lib.GetActiveSwitchColor() or Lib.Palette.SwitchOff, true)
-		end)
-		bg.MouseButton1Click:Connect(function()
-			local control = Lib.ToggleControls[title]
-			if not control then return end
-			Lib.PlayClick()
-			control.Set(not control.Get())
-			Paint(row, control, true)
-			Lib.Notify({ Title = title, Text = control.Get() and "Enabled" or "Disabled" })
-		end)
-		star.MouseButton1Click:Connect(function()
-			Lib.PlayClick()
-			Lib.FavToggle(title)
-		end)
-		rows[title] = row
-		return row
-	end
-
-	local function Refresh()
-		fav.Dirty = false
-		local list, count = store.List(), 0
-		local live = {}
-		for i = 1, #list do
-			local title = list[i].key
-			local control = Lib.ToggleControls[title]
-			if control then
-				local row = Row(title)
-				live[row] = true
-				local detail
-				for _, child in ipairs(control.Item:GetChildren()) do
-					if child:IsA("TextLabel") and child.TextSize == 11 then
-						detail = child.Text
-						break
-					end
-				end
-				row.Name.Text = Lib.Tr(title)
-				row.Desc.Text = detail or ""
-				local match = query == "" or Lib.Lower(title):find(query, 1, true) ~= nil or Lib.Lower(row.Name.Text):find(query, 1, true) ~= nil
-				row.Frame.Visible = match
-				if match then
-					count += 1
-					row.Frame.LayoutOrder = count
-					Paint(row, control, false)
-					local bind = Lib.GetBindName and Lib.GetBindName(title)
-					row.Key.Visible = bind ~= nil
-					if bind then row.Key.Text = bind end
-				end
-			end
-		end
-		for _, row in pairs(rows) do
-			if not live[row] then row.Frame.Visible = false end
-		end
-		group.Parent.Visible = count > 0
-		empty.Visible = count == 0
-		empty.Text = Lib.Tr(#list > 0 and "No favorites match your search." or "No favorites yet. Tap the star on any function to add it here.")
-	end
-
-	Lib.C(Services.Run.Heartbeat, function()
-		local now = os.clock()
-		if now - clock < 0.15 then return end
-		clock = now
-		local visible = view.Visible and UI.Main and UI.Main.Visible and State.CurrentFeaturesTab == "Favorites" and not State.Minimized
-		if not visible then
-			wasVisible = false
-			return
-		end
-		if not wasVisible then
-			wasVisible = true
-			fav.Dirty = true
-		end
-		if fav.Dirty then Refresh() end
-		for title, row in pairs(rows) do
-			if row.Frame.Visible then
-				local control = Lib.ToggleControls[title]
-				if control and control.Get() ~= row.On then Paint(row, control, true) end
-			end
-		end
-	end)
-end
 
 function Lib.MakeStore(file, limit)
 	local Http = Services.HttpService
@@ -27880,7 +27677,6 @@ do
 	local FeaturesViews
 	Lib.SwitchFeaturesTab, MakeFeaturesTab, FeaturesViews = Lib.CreateTabSystem(FeaturesSection, FeaturesTabs, "CurrentFeaturesTab")
 
-	Lib.FavView = MakeFeaturesTab("Favorites", 4)
 	local View_Visuals = MakeFeaturesTab("Visuals", 44)
 	local View_Movement = MakeFeaturesTab("Movement", 84)
 	local View_Protect = MakeFeaturesTab("Protect", 124)
@@ -27985,7 +27781,6 @@ do
 
 	Lib.BuildMiscUtilities(MiscScroll)
 
-	Lib.BuildFavorites(Lib.FavView)
 
 
 	local ServerSettingsModalBackdrop = Lib.Create("TextButton", { Name = "ServerSettingsModalBackdrop", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30, Parent = UI.Main })
