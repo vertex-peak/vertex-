@@ -36724,8 +36724,8 @@ function Lib.Unload()
 end
 
 do
-	local KEYS = { "Home", "Features", "Scripts", "Emotes", "Settings" }
-	local RANK = { Home = 1, Features = 2, Scripts = 3, Emotes = 4, Settings = 5 }
+	local KEYS = { "Home", "Features", "Settings" }
+	local RANK = { Home = 1, Features = 2, Settings = 3 }
 	local SHOW = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.06)
 	local HIDE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 	local running = {}
@@ -36744,6 +36744,7 @@ do
 		for index = 1, #KEYS do
 			local key = KEYS[index]
 			local section = UI[key .. "Section"]
+			if not section then continue end
 			if key == tab then
 				local fresh = not section.Visible or section.GroupTransparency > 0.98
 				if fresh then
