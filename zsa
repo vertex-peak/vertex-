@@ -145,14 +145,7 @@ local App = {
 		AntiStun = false,
 		AntiRagdoll = false,
 
-		Shader_RTX = false,
 		RTXPreset = "Standard",
-		Shader_Cyberpunk = false,
-		CyberpunkColor = Color3.fromRGB(170, 60, 255),
-		Shader_SilentHill = false,
-		Shader_Halloween = false,
-		Shader_NewYear = false,
-		NewYearCfg = { Garland = true, Fireworks = true },
 
 		AntiAFK = false,
 		Noclip = false,
@@ -226,7 +219,6 @@ local App = {
 		FlyBG = nil,
 		InvisConn = nil,
 		LastSafeCF = nil,
-		ShaderFolder = nil,
 		OrigLighting = {},
 		OriginalAnims = nil,
 		Tools = {},
@@ -5319,7 +5311,6 @@ function Lib.BuildUpdateLog(view)
 				"A copied skin now comes back after Reset and death: clothing, colors, face, accessories, body and animations are put on again after every respawn until you press Restore My Look.",
 				"Reworked the animations of the Taskbar design in Marketplace > Wheel: the bar fades in and slides away smoothly, icons pop in one by one, hovering magnifies an icon and its neighbours like a dock, the tooltip glides between icons, presses leave a ripple and the emote that is playing gets a glowing, breathing indicator.",
 				"Adding a clear button to the code field in Config > Share: one press empties the field, so long codes no longer have to be deleted by hand.",
-				"Fixed the New Year Magic shader: after the script is closed, the snowfall, the blue frost and garland layer and the winter night lighting no longer stay in the game, and leftovers of an earlier run are cleaned up when the shader is turned on or off."
 			}
 		},
 		{
@@ -5417,7 +5408,6 @@ function Lib.BuildUpdateLog(view)
 				"Protect now counts how many times each protection stepped in, and its functions are grouped into Physics and Control cards that glow while something in them is on, with a mini-icon on every function.",
 				"Adding Preview for emotes: a Preview button on every emote and animation pack card opens a window with your avatar playing it on a loop, can be rotated by dragging and has a Play button to run it on your character; animation packs get buttons to switch between idle, walk, run and other animations.",
 				"Fixed the accessory Try on window failing with an avatar loading error: if the current character cannot be copied, the preview now builds the avatar from your Roblox outfit.",
-				"Adding the New Year Magic shader: a deep blue winter night with soft fog, glowing bloom, falling snow around the camera, drifting glints, a twinkling garland across the top of the screen and occasional fireworks, with settings for the amount of snow, the garland and the fireworks.",
 				"Reworked Complete Suspension in Fake Lag: others now see your character running in place with a running animation while you really move, it follows your current WalkSpeed so sprinting on Shift no longer breaks it, and it stays on until you turn it off.",
 				"Adding Complete Suspension settings: movement speed, running animation, wall collision, jumping and Auto Release that briefly shows your real position to others.",
 				"Adding Usual Lag settings: Fixed, Random and Burst modes, how often it freezes, how long each freeze lasts, how many freezes come in a burst, the gap between them and an option to keep moving while frozen.",
@@ -5458,7 +5448,6 @@ function Lib.BuildUpdateLog(view)
 			notes = {
 				"Fixed the character freezing in place after the script was fully turned off: closing the hub now unanchors the character, removes leftover movers and re-enables every Humanoid state it had disabled.",
 				"Fixed the character staying anchored after Stalk Active was switched off.",
-				"Fixed the settings windows (ESP, Compatibility Report, Aim, Server List, Bunny Hop, RTX Shader Editor, RTX Presets, Models, Custom Crosshair, Custom Mouse and World) changing their transparency with Panel Transparency and leaving only text at the maximum value.",
 				"Fixed the SH button in Classic style leaving only its text at the maximum Panel Transparency.",
 				"Fixed the FPS drop with ESP enabled: Drawing objects are no longer rewritten with the same values, visibility checks run less often and the per-frame tables are reused.",
 				"Fixed ESP slowly eating memory: target data and pool counters are reused every frame instead of being recreated.",
@@ -5507,8 +5496,6 @@ function Lib.BuildUpdateLog(view)
 				"Adding a version check via GitHub: the hub compares your version with the latest release and tells you when an update is available.",
 				"Adding the update status to the Update Log and the welcome screen with a manual Check for Updates button.",
 				"Fixed the Update Log not being translated into Russian.",
-				"Adding the Halloween Nightmare shader: pitch-black blood-red fog, flickering light, lightning flashes and a pulsing vignette.",
-				"Shaders now switch each other off, so only one shader is active at a time.",
 				"Redesigned the welcome screen: minimalist style with smooth animations.",
 				"Redesigned the loading screen: minimalist style with smooth animations.",
 				"Adding the Dynamic Island style to HUD settings: a compact capsule in any screen corner that expands on hover or when features change.",
@@ -5524,8 +5511,6 @@ function Lib.BuildUpdateLog(view)
 				"Adding a timeline to Macro Recorder: a point for every click and key, drag the handles to trim, drag a point to move it and delete the selected one.",
 				"Adding playback speed to Macro Recorder: from 0.25x to 4x.",
 				"Adding Smart Loop to Macro Recorder: loop delay, stop or wait on low HP, start position check with auto return and resume after respawn.",
-				"Adding the RTX Shader Editor: build your own RTX shader with lighting, bloom, color, sun rays, depth of field and atmosphere settings, then save it as a preset.",
-				"RTX Shader now has three presets: Standard, Vibrant and the new Golden Hour.",
 				"Adding Item ESP: highlights dropped tools, pickups, proximity prompts and click detectors with names and distance.",
 				"Fixed the server filters in Features > Server: Almost Empty, Almost Full and Occupancy Percent now scan several pages of servers instead of only the first 100, retry after rate limits and show the reason when loading fails.",
 				"Redesigned Direct Connect: labeled fields, a Current button, input validation, focus and press animations. The Server ID field now uses the Place ID typed above it.",
@@ -5589,8 +5574,6 @@ function Lib.BuildUpdateLog(view)
 			version = "V3.5", date = "Oct 23",
 			notes = {
 				"Adding flexible ESP settings [colors, gradients, and much more].",
-				"Adding a color change feature to the Cyberpunk shader.",
-				"Complete overhaul of the RTX shader.",
 				"Fixed loading of the config with a low-quality image.",
 				"Visual redesign of Script cards.",
 				"Adding custom fonts via Asset ID.",
@@ -9184,7 +9167,7 @@ end
 						if marker.Distance.Text ~= text then marker.Distance.Text = text end
 					end
 				end
-				if view and UI.Main and UI.Main.Visible and State.ActiveMain == "Features" and State.CurrentFeaturesTab == "Teleport" and not State.Minimized then
+				if view and UI.Main and UI.Main.Visible and State.ActiveMain == "Settings" and State.CurrentSettingsTab == "Teleport" and not State.Minimized then
 					for entry, row in pairs(rows) do
 						local text = Sub(entry, Distance(origin, entry))
 						if row.Sub.Text ~= text then row.Sub.Text = text end
@@ -9664,7 +9647,7 @@ do
 			acc += dt
 			if acc < 0.033 then return end
 			acc = 0
-			if UI.Main and UI.Main.Visible and State.ActiveMain == "Features" and State.CurrentFeaturesTab == "Teleport" and not State.Minimized then Step() end
+			if UI.Main and UI.Main.Visible and State.ActiveMain == "Settings" and State.CurrentSettingsTab == "Teleport" and not State.Minimized then Step() end
 		end)
 
 		Lib.CreateSettingToggleItem(group, "Map Click Teleport", "Click or tap the map to teleport to that point", true, function(value)
@@ -11880,7 +11863,6 @@ do
 		if not stale then break end
 		pcall(stale.Destroy, stale)
 	end
-	Refs.ShaderFolder = Lib.Create("Folder", { Name = "Septus_Shaders", Parent = Services.Lighting })
 	Refs.LightApplied = {}
 
 	local LightProps = { "Brightness", "ClockTime", "FogStart", "FogEnd", "FogColor", "GlobalShadows", "OutdoorAmbient", "Ambient", "ExposureCompensation", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "ShadowSoftness" }
@@ -11893,7 +11875,6 @@ do
 		for _, prop in ipairs(LightProps) do
 			local value = Refs.LightWorld and Refs.LightWorld[prop]
 			if value == nil and Refs.LightFB then value = Refs.LightFB[prop] end
-			if value == nil and Refs.LightShader then value = Refs.LightShader[prop] end
 			if value == nil and Refs.LightBoost then value = Refs.LightBoost[prop] end
 			if value ~= nil then
 				Refs.LightApplied[prop] = true
@@ -11908,938 +11889,6 @@ do
 
 	for _, prop in ipairs(LightProps) do
 		Lib.C(Services.Lighting:GetPropertyChangedSignal(prop), Lib.SyncLighting)
-	end
-
-	function Lib.StopShaderFx()
-		local stop = Refs.ShaderFx
-		if stop then
-			Refs.ShaderFx = nil
-			pcall(stop)
-		end
-	end
-
-	local function SetShader(kind, props, effects)
-		Lib.StopShaderFx()
-		if Refs.ShaderKind == "RTX" and kind ~= "RTX" and Refs.OrigTech ~= nil then
-			pcall(sethiddenproperty, Services.Lighting, "Technology", Refs.OrigTech)
-		end
-		Refs.ShaderKind = kind
-		Refs.ShaderFolder:ClearAllChildren()
-		Refs.LightShader = props
-		Lib.SyncLighting()
-		for _, effect in ipairs(effects) do
-			effect[2].Parent = Refs.ShaderFolder
-			Lib.Create(effect[1], effect[2])
-		end
-	end
-
-	function Lib.SweepNewYearShader()
-		local roots = { Services.Workspace }
-		pcall(function() if type(gethui) == "function" then roots[#roots + 1] = gethui() end end)
-		pcall(function() roots[#roots + 1] = game:GetService("CoreGui") end)
-		pcall(function() roots[#roots + 1] = App.Player:FindFirstChildOfClass("PlayerGui") end)
-		for _, root in ipairs(roots) do
-			for _, name in ipairs({ "Septus_Snow", "Septus_NewYear" }) do
-				for _ = 1, 20 do
-					local leftover = root:FindFirstChild(name)
-					if not leftover then break end
-					pcall(leftover.Destroy, leftover)
-				end
-			end
-		end
-	end
-
-	function Lib.ResetShaders()
-		Lib.StopShaderFx()
-		Lib.SweepNewYearShader()
-		if Refs.ShaderKind == "RTX" and Refs.OrigTech ~= nil then
-			pcall(sethiddenproperty, Services.Lighting, "Technology", Refs.OrigTech)
-		end
-		Refs.ShaderKind = nil
-		Refs.ShaderFolder:ClearAllChildren()
-		Refs.LightShader = nil
-		Lib.SyncLighting()
-	end
-
-	do
-		local RTX_LIGHT = { "Brightness", "ClockTime", "ExposureCompensation", "EnvironmentDiffuseScale", "EnvironmentSpecularScale", "ShadowSoftness", "OutdoorAmbient", "Ambient", "FogStart", "FogEnd", "FogColor", "GlobalShadows" }
-		local RTX_FX = {
-			{ "Bloom", "BloomEffect" },
-			{ "Color", "ColorCorrectionEffect" },
-			{ "Sun", "SunRaysEffect" },
-			{ "Dof", "DepthOfFieldEffect" },
-			{ "Atmo", "Atmosphere" },
-			{ "Blur", "BlurEffect" }
-		}
-		local RTX_CLASS = {}
-		for _, fx in ipairs(RTX_FX) do RTX_CLASS[fx[1]] = fx[2] end
-
-		local function Rgb(r, g, b)
-			return Color3.fromRGB(r, g, b)
-		end
-
-		local Presets = {
-			Standard = {
-				Lighting = { Enabled = true, Future = true, GlobalShadows = true, Brightness = 3, ClockTime = 14.5, ExposureCompensation = 0.2, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ShadowSoftness = 0.35, OutdoorAmbient = Rgb(80, 80, 86), Ambient = Rgb(50, 50, 56), FogStart = 150, FogEnd = 2500, FogColor = Rgb(190, 208, 228) },
-				Sun = { Enabled = true, Intensity = 0.12, Spread = 0.8 },
-				Bloom = { Enabled = true, Intensity = 0.35, Size = 32, Threshold = 1 },
-				Color = { Enabled = true, Brightness = 0, Contrast = 0.18, Saturation = 0.2, TintColor = Rgb(255, 248, 240) },
-				Dof = { Enabled = true, FarIntensity = 0.2, FocusDistance = 60, InFocusRadius = 55, NearIntensity = 0 },
-				Atmo = { Enabled = true, Density = 0.3, Offset = 0.2, Color = Rgb(190, 210, 235), Decay = Rgb(100, 115, 135), Glare = 0.4, Haze = 0.6 },
-				Blur = { Enabled = false }
-			},
-			Vibrant = {
-				Lighting = { Enabled = true, Future = true, GlobalShadows = true, Brightness = 2.6, ClockTime = 14, ExposureCompensation = 0.1, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ShadowSoftness = 0.3, OutdoorAmbient = Rgb(92, 92, 98), Ambient = Rgb(60, 60, 66), FogStart = 250, FogEnd = 4000, FogColor = Rgb(205, 220, 240) },
-				Color = { Enabled = true, Contrast = 0.3, Saturation = 0.6, Brightness = 0.1, TintColor = Rgb(255, 255, 255) },
-				Bloom = { Enabled = true, Intensity = 0.8, Size = 24, Threshold = 0.9 },
-				Dof = { Enabled = true, FocusDistance = 10, InFocusRadius = 20, NearIntensity = 0.1, FarIntensity = 0.5 },
-				Sun = { Enabled = true, Intensity = 0.1, Spread = 0.8 },
-				Atmo = { Enabled = false },
-				Blur = { Enabled = false }
-			},
-			["Golden Hour"] = {
-				Lighting = { Enabled = true, Future = true, GlobalShadows = true, Brightness = 2.6, ClockTime = 17.3, ExposureCompensation = 0.1, EnvironmentDiffuseScale = 1, EnvironmentSpecularScale = 1, ShadowSoftness = 0.25, OutdoorAmbient = Rgb(118, 88, 92), Ambient = Rgb(66, 50, 62), FogStart = 120, FogEnd = 3200, FogColor = Rgb(255, 186, 140) },
-				Sun = { Enabled = true, Intensity = 0.3, Spread = 1 },
-				Bloom = { Enabled = true, Intensity = 0.5, Size = 36, Threshold = 0.9 },
-				Color = { Enabled = true, Brightness = 0.02, Contrast = 0.2, Saturation = 0.28, TintColor = Rgb(255, 228, 204) },
-				Dof = { Enabled = true, FarIntensity = 0.25, FocusDistance = 45, InFocusRadius = 60, NearIntensity = 0.04 },
-				Atmo = { Enabled = true, Density = 0.34, Offset = 0.25, Color = Rgb(255, 192, 150), Decay = Rgb(150, 82, 70), Glare = 1.2, Haze = 1.1 },
-				Blur = { Enabled = false },
-				Anim = { Time = 6, Sun = 0.42, Glare = 1.9, Haze = 1.6 }
-			}
-		}
-
-		local Schema = {
-			{ "Lighting", "Lighting", {
-				{ "T", "Enabled", "RTX Override Lighting", "Changes the world lighting while the shader is on" },
-				{ "T", "Future", "RTX Future Lighting", "Real-time shadows and reflections engine" },
-				{ "T", "GlobalShadows", "RTX Global Shadows", "Shadows cast by the sun" },
-				{ "S", "Brightness", "RTX Brightness", "Light intensity", 0, 10, 0.1 },
-				{ "S", "ClockTime", "RTX Time Of Day", "Sun position", 0, 24, 0.1 },
-				{ "S", "ExposureCompensation", "RTX Exposure", "Overall exposure", -3, 3, 0.1 },
-				{ "S", "ShadowSoftness", "RTX Shadow Softness", "Sharpness of the shadows", 0, 1, 0.05 },
-				{ "S", "EnvironmentDiffuseScale", "RTX Env Diffuse", "Sky light on surfaces", 0, 1, 0.05 },
-				{ "S", "EnvironmentSpecularScale", "RTX Env Reflections", "Sky reflections on surfaces", 0, 1, 0.05 },
-				{ "K", "Ambient", "RTX Ambient Color" },
-				{ "K", "OutdoorAmbient", "RTX Outdoor Ambient Color" },
-				{ "S", "FogStart", "RTX Fog Start", "Where the fog begins", 0, 2000, 10 },
-				{ "S", "FogEnd", "RTX Fog End", "Where the fog is fully dense", 50, 10000, 50 },
-				{ "K", "FogColor", "RTX Fog Color" }
-			} },
-			{ "Bloom", "Bloom", {
-				{ "T", "Enabled", "RTX Bloom", "Soft glow around bright areas" },
-				{ "S", "Intensity", "RTX Bloom Intensity", "Glow strength", 0, 3, 0.05 },
-				{ "S", "Size", "RTX Bloom Size", "Glow spread", 0, 56, 1 },
-				{ "S", "Threshold", "RTX Bloom Threshold", "Brightness needed to glow", 0, 3, 0.05 }
-			} },
-			{ "Color", "Color Correction", {
-				{ "T", "Enabled", "RTX Color Correction", "Contrast, saturation and tint" },
-				{ "S", "Brightness", "RTX Color Brightness", "Image brightness", -0.5, 0.5, 0.02 },
-				{ "S", "Contrast", "RTX Contrast", "Difference between light and dark", -1, 1, 0.02 },
-				{ "S", "Saturation", "RTX Saturation", "Color intensity", -1, 1, 0.02 },
-				{ "K", "TintColor", "RTX Tint Color" }
-			} },
-			{ "Sun", "Sun Rays", {
-				{ "T", "Enabled", "RTX Sun Rays", "God rays from the sun" },
-				{ "S", "Intensity", "RTX Sun Rays Intensity", "Ray strength", 0, 1, 0.02 },
-				{ "S", "Spread", "RTX Sun Rays Spread", "Ray spread", 0, 1, 0.02 }
-			} },
-			{ "Dof", "Depth Of Field", {
-				{ "T", "Enabled", "RTX Depth Of Field", "Blurs near and far objects" },
-				{ "S", "FocusDistance", "RTX Focus Distance", "Distance that stays sharp", 0, 300, 5 },
-				{ "S", "InFocusRadius", "RTX Focus Radius", "Size of the sharp zone", 0, 300, 5 },
-				{ "S", "NearIntensity", "RTX Near Blur", "Blur of close objects", 0, 1, 0.02 },
-				{ "S", "FarIntensity", "RTX Far Blur", "Blur of distant objects", 0, 1, 0.02 }
-			} },
-			{ "Atmo", "Atmosphere", {
-				{ "T", "Enabled", "RTX Atmosphere", "Air haze and light scattering" },
-				{ "S", "Density", "RTX Atmosphere Density", "Thickness of the air", 0, 1, 0.02 },
-				{ "S", "Offset", "RTX Atmosphere Offset", "Haze offset towards the horizon", 0, 1, 0.02 },
-				{ "S", "Glare", "RTX Sun Glare", "Glow around the sun", 0, 10, 0.1 },
-				{ "S", "Haze", "RTX Haze", "Haze of distant objects", 0, 10, 0.1 },
-				{ "K", "Color", "RTX Atmosphere Color" },
-				{ "K", "Decay", "RTX Atmosphere Decay Color" }
-			} },
-			{ "Blur", "Blur", {
-				{ "T", "Enabled", "RTX Blur", "Full-screen blur" },
-				{ "S", "Size", "RTX Blur Size", "Blur amount", 0, 24, 1 }
-			} }
-		}
-
-		local Probe = {}
-
-		local function Default(group, key)
-			local class = RTX_CLASS[group]
-			if not class then return nil end
-			local probe = Probe[group]
-			if not probe then
-				probe = Instance.new(class)
-				Probe[group] = probe
-			end
-			return probe[key]
-		end
-
-		local function Complete(spec)
-			local out = { Anim = spec.Anim }
-			for _, section in ipairs(Schema) do
-				local group = section[1]
-				local source = spec[group] or {}
-				local filled = {}
-				for _, field in ipairs(section[3]) do
-					local key = field[2]
-					local value = source[key]
-					if value == nil then
-						if field[1] == "T" then
-							value = false
-						else
-							value = Default(group, key)
-							if value == nil then value = Presets.Standard[group][key] end
-						end
-					end
-					filled[key] = value
-				end
-				out[group] = filled
-			end
-			return out
-		end
-
-		local function ToDump(spec)
-			local full = Complete(spec)
-			local dump = {}
-			for _, section in ipairs(Schema) do
-				local values = full[section[1]]
-				for _, field in ipairs(section[3]) do
-					local value = values[field[2]]
-					if field[1] == "K" then
-						dump[field[3]] = { math.round(value.R * 255), math.round(value.G * 255), math.round(value.B * 255) }
-					else
-						dump[field[3]] = value
-					end
-				end
-			end
-			return dump
-		end
-
-		local function LightProps(light)
-			local props = {}
-			if not light.Enabled then return props end
-			for i = 1, #RTX_LIGHT do
-				local name = RTX_LIGHT[i]
-				local value = light[name]
-				if value ~= nil then props[name] = value end
-			end
-			return props
-		end
-
-		local function SetTech(on)
-			if on then
-				if Refs.OrigTech == nil then
-					pcall(function() Refs.OrigTech = gethiddenproperty(Services.Lighting, "Technology") end)
-				end
-				pcall(sethiddenproperty, Services.Lighting, "Technology", Enum.Technology.Future)
-			elseif Refs.OrigTech ~= nil then
-				pcall(sethiddenproperty, Services.Lighting, "Technology", Refs.OrigTech)
-			end
-		end
-
-		local function SetProp(inst, key, value)
-			inst[key] = value
-		end
-
-		local function PatchFx(spec)
-			local folder = Refs.ShaderFolder
-			for i = 1, #RTX_FX do
-				local group, class = RTX_FX[i][1], RTX_FX[i][2]
-				local values = spec[group]
-				local inst = folder:FindFirstChildOfClass(class)
-				if values and values.Enabled then
-					if not inst then
-						inst = Instance.new(class)
-						inst.Name = "Septus" .. group
-						inst.Parent = folder
-					end
-					for key, value in pairs(values) do
-						if key ~= "Enabled" then pcall(SetProp, inst, key, value) end
-					end
-				elseif inst then
-					inst:Destroy()
-				end
-			end
-		end
-
-		local function StartBreath(spec)
-			local anim = spec.Anim
-			if not anim then return end
-			local folder = Refs.ShaderFolder
-			local sun, atmo = folder:FindFirstChildOfClass("SunRaysEffect"), folder:FindFirstChildOfClass("Atmosphere")
-			local info = TweenInfo.new(anim.Time, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-			local tweens = {}
-			if sun then tweens[#tweens + 1] = Services.Tween:Create(sun, info, { Intensity = anim.Sun }) end
-			if atmo then tweens[#tweens + 1] = Services.Tween:Create(atmo, info, { Glare = anim.Glare, Haze = anim.Haze }) end
-			for i = 1, #tweens do tweens[i]:Play() end
-			Refs.ShaderFx = function()
-				for i = 1, #tweens do tweens[i]:Cancel() end
-			end
-		end
-
-		function Lib.ApplyRTXSpec(spec)
-			SetShader("RTX", LightProps(spec.Lighting), {})
-			Refs.RtxTech = spec.Lighting.Future == true
-			SetTech(Refs.RtxTech)
-			PatchFx(spec)
-			StartBreath(spec)
-		end
-
-		function Lib.PatchRTXSpec(spec)
-			if Refs.ShaderKind ~= "RTX" then return end
-			Refs.LightShader = LightProps(spec.Lighting)
-			local tech = spec.Lighting.Future == true
-			if Refs.RtxTech ~= tech then
-				Refs.RtxTech = tech
-				SetTech(tech)
-			end
-			Lib.SyncLighting()
-			PatchFx(spec)
-		end
-
-		function Lib.BuildRTXShader(group)
-			local PRESET_FILE, PRESET_DIR, MAX_SAVED = "SeptusHub/RTXPresets.json", "SeptusHub", 50
-			local Data = Complete(Presets.Standard)
-			local Proxy = {}
-			local Saved = {}
-			local Hook, presetModal, listGroup, Rebuild
-			local pending, quiet = false, false
-
-			local function Dirty()
-				if pending or quiet then return end
-				pending = true
-				task.defer(function()
-					pending = false
-					if not State.Shader_RTX then return end
-					local choice = Lib.ChoiceControls["RTX Preset"]
-					if choice and choice.Get() ~= "Custom" then
-						choice.Set("Custom")
-					else
-						Lib.PatchRTXSpec(Data)
-					end
-				end)
-			end
-
-			for name, values in pairs(Data) do
-				if name ~= "Anim" then
-					Proxy[name] = setmetatable({}, {
-						__index = values,
-						__newindex = function(_, key, value)
-							values[key] = value
-							Dirty()
-						end
-					})
-				end
-			end
-
-			local Completed = {}
-			local function Spec(name)
-				if name == "Custom" then return Data end
-				local spec = Completed[name]
-				if not spec then
-					spec = Complete(Presets[name] or Presets.Standard)
-					Completed[name] = spec
-				end
-				return spec
-			end
-
-			function Lib.ApplyRTXShader()
-				Lib.ApplyRTXSpec(Spec(State.RTXPreset))
-			end
-
-			local template = "Standard"
-			local Template = setmetatable({}, {
-				__index = function() return template end,
-				__newindex = function(_, _, value)
-					template = value
-					if Presets[value] and Hook then Hook.Apply(ToDump(Presets[value])) end
-				end
-			})
-
-			local function LoadSaved()
-				pcall(function()
-					if isfile and readfile and isfile(PRESET_FILE) then
-						local decoded = Services.HttpService:JSONDecode(readfile(PRESET_FILE))
-						if type(decoded) == "table" then Saved = decoded end
-					end
-				end)
-			end
-
-			local function WriteSaved()
-				if not writefile then return end
-				pcall(function()
-					if makefolder and isfolder and not isfolder(PRESET_DIR) then makefolder(PRESET_DIR) end
-					writefile(PRESET_FILE, Services.HttpService:JSONEncode(Saved))
-				end)
-			end
-
-			local function Store(name, dump)
-				for _, entry in ipairs(Saved) do
-					if entry.Name == name then
-						entry.Data = dump
-						return
-					end
-				end
-				if #Saved < MAX_SAVED then Saved[#Saved + 1] = { Name = name, Data = dump } end
-			end
-
-			LoadSaved()
-
-			local Kit = Lib.CreateRowKit(Dirty)
-			local rows = { "Template", Kit.C("RTX Start From", Template, "Name", { "Standard", "Vibrant", "Golden Hour" }) }
-			for _, section in ipairs(Schema) do
-				local tbl = Proxy[section[1]]
-				rows[#rows + 1] = section[2]
-				for _, field in ipairs(section[3]) do
-					local kind, key, title, desc, min, max, step = field[1], field[2], field[3], field[4], field[5], field[6], field[7]
-					if kind == "T" then
-						rows[#rows + 1] = Kit.T(title, desc, tbl, key)
-					elseif kind == "S" then
-						rows[#rows + 1] = Kit.S(title, desc, tbl, key, min, max, step)
-					else
-						rows[#rows + 1] = Kit.K(title, tbl, key)
-					end
-				end
-			end
-			local openEditor = Kit.LazyModal("RTX Shader Editor", 470, 540, rows)
-			Hook = Kit.Hook()
-
-			local function UseCustom()
-				local choice, toggle = Lib.ChoiceControls["RTX Preset"], Lib.ToggleControls["RTX Shader"]
-				if choice then choice.Set("Custom") end
-				if toggle and not toggle.Get() then toggle.Set(true) end
-			end
-
-			local function Pill(parent, text, x, width, callback)
-				local button = Lib.Create("TextButton", {
-					Size = UDim2.fromOffset(width, 26),
-					Position = UDim2.new(1, x, 0.5, -13),
-					BackgroundColor3 = Color3.fromRGB(22, 22, 22),
-					AutoButtonColor = false,
-					Text = text,
-					TextColor3 = Color3.fromRGB(225, 225, 225),
-					TextSize = 11,
-					Font = Enum.Font.GothamMedium,
-					Parent = parent,
-					Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) })
-				})
-				Lib.RegisterThemeElement(button, "BackgroundColor3", 0.7)
-				button.MouseButton1Click:Connect(function()
-					Lib.PlayClick()
-					callback()
-				end)
-			end
-
-			local function Divider(parent)
-				Lib.Create("Frame", {
-					Size = UDim2.new(1, -28, 0, 1),
-					Position = UDim2.new(0, 14, 1, -1),
-					BackgroundColor3 = Color3.new(1, 1, 1),
-					BackgroundTransparency = 0.9,
-					BorderSizePixel = 0,
-					Parent = parent
-				})
-			end
-
-			local function Caption(parent, text, width, color)
-				local label = Lib.Create("TextLabel", {
-					Size = UDim2.new(1, width, 1, 0),
-					Position = UDim2.fromOffset(14, 0),
-					BackgroundTransparency = 1,
-					Text = text,
-					TextColor3 = color or Color3.fromRGB(240, 240, 240),
-					TextSize = 13,
-					Font = Enum.Font.GothamBold,
-					TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd,
-					Parent = parent
-				})
-				Lib.RegisterThemeText(label, color and "Secondary" or "Primary")
-				return label
-			end
-
-			function Rebuild()
-				for _, child in ipairs(listGroup:GetChildren()) do
-					if child:IsA("Frame") then child:Destroy() end
-				end
-				if #Saved == 0 then
-					local row = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, Parent = listGroup })
-					Caption(row, "No saved presets yet", -28, Color3.fromRGB(130, 130, 130))
-					return
-				end
-				for index, entry in ipairs(Saved) do
-					local row = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, LayoutOrder = index, Parent = listGroup })
-					Caption(row, entry.Name, -160)
-					Pill(row, "Load", -138, 58, function()
-						Hook.Apply(entry.Data)
-						UseCustom()
-						Lib.Notify({ Title = "RTX Presets", Text = "Preset loaded" })
-					end)
-					Pill(row, "Delete", -76, 58, function()
-						table.remove(Saved, index)
-						WriteSaved()
-						Rebuild()
-						Lib.Notify({ Title = "RTX Presets", Text = "Preset deleted" })
-					end)
-					if index < #Saved then Divider(row) end
-				end
-			end
-
-			local function OpenPresets()
-				if not presetModal then
-					presetModal = Lib.CreateModal("RTX Presets", 440, 420)
-					local saveGroup = Lib.CreateFeatureGroup(presetModal.Content, "Save Editor As Preset", 1)
-					local item = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1, Parent = saveGroup })
-					local box = Lib.Create("TextBox", {
-						Size = UDim2.new(1, -112, 0, 28),
-						Position = UDim2.new(0, 14, 0.5, -14),
-						BackgroundColor3 = Color3.fromRGB(22, 22, 22),
-						PlaceholderText = "Preset name...",
-						PlaceholderColor3 = Color3.fromRGB(110, 110, 110),
-						TextColor3 = Color3.fromRGB(240, 240, 240),
-						TextSize = 12,
-						Font = Enum.Font.GothamMedium,
-						Text = "",
-						ClearTextOnFocus = false,
-						TextXAlignment = Enum.TextXAlignment.Left,
-						Parent = item,
-						Lib.Create("UICorner", { CornerRadius = UDim.new(0, 6) }),
-						Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
-					})
-					Lib.RegisterThemeElement(box, "BackgroundColor3", 0.7, true)
-					Lib.RegisterThemeText(box, "Primary")
-					Pill(item, "Save", -86, 72, function()
-						local name = box.Text:match("^%s*(.-)%s*$"):sub(1, 24)
-						if name == "" then
-							Lib.Notify({ Title = "RTX Presets", Text = "Enter a preset name" })
-							return
-						end
-						local dump = Hook.Dump()
-						dump["RTX Start From"] = nil
-						Store(name, dump)
-						WriteSaved()
-						Rebuild()
-						box.Text = ""
-						Lib.Notify({ Title = "RTX Presets", Text = "Preset saved" })
-					end)
-					listGroup = Lib.CreateFeatureGroup(presetModal.Content, "My Presets", 2)
-				end
-				Rebuild()
-				presetModal.Open()
-			end
-
-			Lib.CreateSettingToggleItem(group, "RTX Shader", "Pick a preset or build your own RTX look", State.Shader_RTX, function(val)
-				State.Shader_RTX = val
-				if val then Lib.ExclusiveShader("RTX Shader") Lib.ApplyRTXShader() else Lib.ResetShaders() end
-			end)
-			Lib.CreateSettingChoiceItem(group, "RTX Preset", { "Standard", "Vibrant", "Golden Hour", "Custom" }, State.RTXPreset, function(name)
-				State.RTXPreset = name
-				if State.Shader_RTX then Lib.ApplyRTXShader() end
-			end)
-			Lib.CreateSettingButtonItem(group, "RTX Shader Editor", "Build your own shader, changes apply live", openEditor)
-			Lib.CreateSettingButtonItem(group, "RTX Presets", "Save the editor as a preset and load your presets", OpenPresets)
-
-			function Lib.RTXDump()
-				local editor = Hook.Dump()
-				editor["RTX Start From"] = nil
-				return { Preset = State.RTXPreset, Editor = editor, Saved = Saved }
-			end
-
-			function Lib.RTXApply(data)
-				if type(data.Editor) == "table" then
-					quiet = true
-					pcall(Hook.Apply, data.Editor)
-					quiet = false
-				end
-				if type(data.Saved) == "table" then
-					for _, entry in ipairs(data.Saved) do
-						if type(entry) == "table" and type(entry.Name) == "string" and type(entry.Data) == "table" then
-							Store(entry.Name:sub(1, 24), entry.Data)
-						end
-					end
-					WriteSaved()
-					if listGroup then Rebuild() end
-				end
-				local choice = Lib.ChoiceControls["RTX Preset"]
-				if choice and type(data.Preset) == "string" then choice.Set(data.Preset) end
-			end
-		end
-	end
-
-	function Lib.CyberpunkSpec(color)
-		local h, s = color:ToHSV()
-		return {
-			ClockTime = 0,
-			Brightness = 1.2,
-			OutdoorAmbient = Color3.fromHSV(h, s, 0.26),
-			Ambient = Color3.fromHSV(h, s, 0.14),
-			FogStart = 50,
-			FogEnd = 500,
-			FogColor = Color3.fromHSV(h, s, 0.2),
-			GlobalShadows = true
-		}, {
-			{ "BloomEffect", { Intensity = 1.35, Size = 38, Threshold = 0.4 } },
-			{ "ColorCorrectionEffect", { Brightness = -0.02, Contrast = 0.38, Saturation = 0.55, TintColor = Color3.fromHSV(h, s * 0.3, 1) } },
-			{ "SunRaysEffect", { Intensity = 0.12, Spread = 0.9 } },
-			{ "Atmosphere", { Density = 0.3, Offset = 0.1, Color = Color3.fromHSV(h, s * 0.8, 0.7), Decay = Color3.fromHSV(h, s, 0.3), Glare = 0.3, Haze = 1 } }
-		}
-	end
-
-	function Lib.ApplyCyberpunkShader()
-		SetShader("Cyberpunk", Lib.CyberpunkSpec(State.CyberpunkColor))
-	end
-
-	function Lib.RetintCyberpunk()
-		if Refs.ShaderKind ~= "Cyberpunk" then return end
-		local props, effects = Lib.CyberpunkSpec(State.CyberpunkColor)
-		for key, value in pairs(props) do Refs.LightShader[key] = value end
-		for _, effect in ipairs(effects) do
-			local inst = Refs.ShaderFolder:FindFirstChildOfClass(effect[1])
-			if inst then
-				for key, value in pairs(effect[2]) do inst[key] = value end
-			end
-		end
-		Lib.SyncLighting()
-	end
-
-	function Lib.ApplySilentHillShader()
-		SetShader("SilentHill", {
-			ClockTime = 6.2,
-			Brightness = 0.9,
-			FogStart = 5,
-			FogEnd = 95,
-			FogColor = Color3.fromRGB(150, 155, 155),
-			OutdoorAmbient = Color3.fromRGB(120, 125, 125),
-			Ambient = Color3.fromRGB(80, 80, 80),
-			GlobalShadows = false
-		}, {
-			{ "ColorCorrectionEffect", { Brightness = -0.06, Contrast = 0.18, Saturation = -0.7, TintColor = Color3.fromRGB(210, 215, 210) } },
-			{ "BlurEffect", { Size = 2 } }
-		})
-	end
-
-	Lib.ShaderTitles = { "RTX Shader", "Cyberpunk Neon", "Silent Hill Fog", "Halloween Nightmare", "New Year Magic" }
-
-	function Lib.ExclusiveShader(keep)
-		local titles = Lib.ShaderTitles
-		for i = 1, #titles do
-			local title = titles[i]
-			if title ~= keep then
-				local control = Lib.ToggleControls[title]
-				if control and control.Get() then control.Set(false) end
-			end
-		end
-	end
-
-	function Lib.ApplyHalloweenShader()
-		SetShader("Halloween", {
-			ClockTime = 0,
-			Brightness = 0.25,
-			ExposureCompensation = -0.6,
-			FogStart = 0,
-			FogEnd = 130,
-			FogColor = Color3.fromRGB(28, 4, 4),
-			OutdoorAmbient = Color3.fromRGB(38, 14, 14),
-			Ambient = Color3.fromRGB(20, 6, 6),
-			EnvironmentDiffuseScale = 0.25,
-			EnvironmentSpecularScale = 0.15,
-			GlobalShadows = true
-		}, {
-			{ "ColorCorrectionEffect", { Brightness = -0.06, Contrast = 0.4, Saturation = -0.5, TintColor = Color3.fromRGB(255, 176, 150) } },
-			{ "BloomEffect", { Intensity = 0.8, Size = 28, Threshold = 0.75 } },
-			{ "DepthOfFieldEffect", { FarIntensity = 0.5, FocusDistance = 22, InFocusRadius = 18, NearIntensity = 0 } },
-			{ "Atmosphere", { Density = 0.5, Offset = 0, Color = Color3.fromRGB(70, 14, 10), Decay = Color3.fromRGB(26, 4, 4), Glare = 0, Haze = 2.6 } }
-		})
-
-		local folder = Refs.ShaderFolder
-		local cc = folder:FindFirstChildOfClass("ColorCorrectionEffect")
-		local bloom = folder:FindFirstChildOfClass("BloomEffect")
-		local atmosphere = folder:FindFirstChildOfClass("Atmosphere")
-		local baseBrightness, baseTint, baseBloom = cc.Brightness, cc.TintColor, bloom.Intensity
-		local TweenService = Services.Tween
-
-		local gui = Lib.Create("ScreenGui", {
-			Name = "Septus_Dread", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 2147483646
-		})
-		Lib.MountGui(gui)
-
-		local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-		local edges = {
-			{ UDim2.fromScale(1, 0.3), UDim2.new(), 90 },
-			{ UDim2.fromScale(1, 0.3), UDim2.fromScale(0, 0.7), 270 },
-			{ UDim2.fromScale(0.24, 1), UDim2.new(), 0 },
-			{ UDim2.fromScale(0.24, 1), UDim2.fromScale(0.76, 0), 180 }
-		}
-		local beat = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-		local loops = {}
-		for i, edge in ipairs(edges) do
-			local frame = Lib.Create("Frame", {
-				Size = edge[1], Position = edge[2], BackgroundColor3 = Color3.fromRGB(14, 0, 0), BackgroundTransparency = 0.1, BorderSizePixel = 0, Parent = gui,
-				Lib.Create("UIGradient", { Rotation = edge[3], Transparency = fade })
-			})
-			loops[i] = TweenService:Create(frame, beat, { BackgroundTransparency = 0.5 })
-		end
-		loops[#loops + 1] = TweenService:Create(atmosphere, TweenInfo.new(4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Density = 0.62, Haze = 3.4 })
-		for i = 1, #loops do loops[i]:Play() end
-
-		local alive = true
-		local settle = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-
-		local function Flash(power)
-			cc.Brightness, cc.TintColor, bloom.Intensity = power, Color3.fromRGB(255, 200, 185), 1.2 + power * 4
-			TweenService:Create(cc, settle, { Brightness = baseBrightness, TintColor = baseTint }):Play()
-			TweenService:Create(bloom, settle, { Intensity = baseBloom }):Play()
-		end
-
-		local function Flicker()
-			for _ = 1, math.random(3, 7) do
-				if not alive then return end
-				cc.Brightness = -0.4
-				task.wait(math.random(3, 9) / 100)
-				cc.Brightness = baseBrightness
-				task.wait(math.random(3, 14) / 100)
-			end
-		end
-
-		task.spawn(function()
-			while alive do
-				task.wait(math.random(35, 100) / 10)
-				if not alive then return end
-				if math.random() < 0.5 then
-					Flicker()
-				else
-					Flash(0.3)
-					task.wait(math.random(12, 30) / 100)
-					if alive then Flash(0.22) end
-				end
-			end
-		end)
-
-		Refs.ShaderFx = function()
-			alive = false
-			for i = 1, #loops do loops[i]:Cancel() end
-			gui:Destroy()
-		end
-	end
-
-	function Lib.RefreshNewYear()
-		local update = Refs.NewYearUpdate
-		if update then update() end
-	end
-
-	function Lib.ApplyNewYearShader()
-		if State.Unloaded then return end
-		Lib.SweepNewYearShader()
-		SetShader("NewYear", {
-			ClockTime = 23,
-			Brightness = 1.6,
-			ExposureCompensation = 0.25,
-			FogStart = 30,
-			FogEnd = 650,
-			FogColor = Color3.fromRGB(22, 34, 72),
-			OutdoorAmbient = Color3.fromRGB(92, 112, 170),
-			Ambient = Color3.fromRGB(58, 72, 120),
-			EnvironmentDiffuseScale = 0.7,
-			EnvironmentSpecularScale = 0.5,
-			GlobalShadows = true
-		}, {
-			{ "ColorCorrectionEffect", { Brightness = 0.03, Contrast = 0.2, Saturation = 0.28, TintColor = Color3.fromRGB(214, 230, 255) } },
-			{ "BloomEffect", { Intensity = 1.05, Size = 34, Threshold = 0.62 } },
-			{ "SunRaysEffect", { Intensity = 0.05, Spread = 0.6 } },
-			{ "DepthOfFieldEffect", { FarIntensity = 0.18, FocusDistance = 45, InFocusRadius = 60, NearIntensity = 0 } },
-			{ "Atmosphere", { Density = 0.36, Offset = 0.15, Color = Color3.fromRGB(148, 176, 230), Decay = Color3.fromRGB(52, 74, 128), Glare = 0.25, Haze = 1.4 } }
-		})
-		Refs.ShaderFx = Lib.SweepNewYearShader
-
-		local folder, cfg = Refs.ShaderFolder, State.NewYearCfg
-		local cc = folder:FindFirstChildOfClass("ColorCorrectionEffect")
-		local bloom = folder:FindFirstChildOfClass("BloomEffect")
-		local atmosphere = folder:FindFirstChildOfClass("Atmosphere")
-		local TweenService, Workspace, Create, Tween = Services.Tween, Services.Workspace, Lib.Create, Lib.Tween
-		local Quad, Out = Enum.EasingStyle.Quad, Enum.EasingDirection.Out
-
-		local function Loop(inst, seconds, goal)
-			local tween = TweenService:Create(inst, TweenInfo.new(seconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), goal)
-			tween:Play()
-			return tween
-		end
-
-		local loops = {
-			Loop(atmosphere, 7, { Color = Color3.fromRGB(182, 150, 232) }),
-			Loop(bloom, 3.5, { Intensity = 1.4 }),
-			Loop(cc, 9, { TintColor = Color3.fromRGB(255, 228, 218) })
-		}
-
-		local function Field(size)
-			return Create("Part", {
-				Name = "Septus_Snow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
-				Transparency = 1, Size = size, Parent = Workspace
-			})
-		end
-
-		local snowField, glintField = Field(Vector3.new(100, 40, 100)), Field(Vector3.new(46, 22, 46))
-		local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.08, 0.25), NumberSequenceKeypoint.new(0.9, 0.25), NumberSequenceKeypoint.new(1, 1) })
-
-		local flakes = Create("ParticleEmitter", {
-			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(236, 244, 255)),
-			LightEmission = 0.45, LightInfluence = 0.4, Size = NumberSequence.new(0.17), Transparency = fade,
-			Lifetime = NumberRange.new(5, 7), Speed = NumberRange.new(5, 9), SpreadAngle = Vector2.new(18, 18),
-			EmissionDirection = Enum.NormalId.Bottom, Acceleration = Vector3.new(0, -1, 0), Drag = 0.2,
-			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60), Rate = 0, Parent = snowField
-		})
-
-		local glints = Create("ParticleEmitter", {
-			Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 236, 190), Color3.fromRGB(190, 220, 255)),
-			LightEmission = 1, LightInfluence = 0, Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.5, 0.45), NumberSequenceKeypoint.new(1, 0.1) }),
-			Transparency = fade, Lifetime = NumberRange.new(3, 5), Speed = NumberRange.new(0.5, 2), SpreadAngle = Vector2.new(180, 180),
-			Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Rate = 0, Parent = glintField
-		})
-
-		local gui = Create("ScreenGui", {
-			Name = "Septus_NewYear", ResetOnSpawn = false, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 2147483000
-		})
-		Lib.MountGui(gui)
-
-		local frost = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) })
-		local edges = {
-			{ UDim2.fromScale(1, 0.26), UDim2.new(), 90 },
-			{ UDim2.fromScale(1, 0.26), UDim2.fromScale(0, 0.74), 270 },
-			{ UDim2.fromScale(0.18, 1), UDim2.new(), 0 },
-			{ UDim2.fromScale(0.18, 1), UDim2.fromScale(0.82, 0), 180 }
-		}
-		for i = 1, #edges do
-			local edge = edges[i]
-			Create("Frame", {
-				Size = edge[1], Position = edge[2], BackgroundColor3 = Color3.fromRGB(10, 22, 58), BackgroundTransparency = 0.5, BorderSizePixel = 0, Parent = gui,
-				Create("UIGradient", { Rotation = edge[3], Transparency = frost })
-			})
-		end
-
-		local palette = {
-			Color3.fromRGB(255, 82, 82), Color3.fromRGB(255, 205, 90), Color3.fromRGB(88, 232, 132),
-			Color3.fromRGB(96, 174, 255), Color3.fromRGB(255, 120, 208)
-		}
-		local BULBS, ARCS, WIRE = 25, 5, 110
-
-		local function Sag(t)
-			return 4 + 16 * math.sin(math.pi * ((t * ARCS) % 1))
-		end
-
-		local strand = Create("Frame", { Size = UDim2.new(1, 0, 0, 56), BackgroundTransparency = 1, Parent = gui })
-		for i = 0, WIRE do
-			local t = i / WIRE
-			Create("Frame", {
-				AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(2, 2), Position = UDim2.new(t, 0, 0, Sag(t)),
-				BackgroundColor3 = Color3.fromRGB(34, 46, 74), BorderSizePixel = 0, Parent = strand
-			})
-		end
-
-		local bulbs = table.create(BULBS)
-		for i = 1, BULBS do
-			local t = (i - 0.5) / BULBS
-			local y = Sag(t)
-			local color = palette[(i - 1) % #palette + 1]
-			bulbs[i] = {
-				Create("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(34, 34), Position = UDim2.new(t, 0, 0, y + 12), BackgroundColor3 = color,
-					BackgroundTransparency = 0.8, BorderSizePixel = 0, Parent = strand, Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-				}),
-				Create("Frame", {
-					AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(8, 13), Position = UDim2.new(t, 0, 0, y), BackgroundColor3 = color,
-					BorderSizePixel = 0, Parent = strand, Create("UICorner", { CornerRadius = UDim.new(0.5, 0) })
-				}),
-				i * 1.7
-			}
-		end
-
-		local alive, clock, tick = true, 0, 0
-
-		local lastPosition, drift, boost = nil, Vector3.zero, 1
-
-		local function Update()
-			local snow = 0
-			flakes.Rate = 340 * snow * boost
-			glints.Rate = 12 * snow
-			strand.Visible = cfg.Garland
-		end
-		Update()
-
-		local connection = Services.Run.RenderStepped:Connect(function(dt)
-			clock += dt
-			local camera = Workspace.CurrentCamera
-			if camera then
-				local position = camera.CFrame.Position
-				if lastPosition and dt > 0 then
-					local velocity = (position - lastPosition) / dt
-					if velocity.Magnitude > 220 then velocity = Vector3.zero end
-					drift = drift:Lerp(velocity, math.min(1, dt * 7))
-				end
-				lastPosition = position
-				snowField.Position = position + Vector3.new(0, 12, 0) + drift * 1.1
-				glintField.Position = position + drift * 0.6
-				local want = 1 + math.min(drift.Magnitude / 50, 0.7)
-				if math.abs(want - boost) > 0.04 then
-					boost = want
-					flakes.Rate = 0
-				end
-			end
-			flakes.Acceleration = Vector3.new(math.sin(clock * 0.35) * 3, -1, math.cos(clock * 0.27) * 2)
-			tick += dt
-			if tick < 0.04 or not cfg.Garland then return end
-			tick = 0
-			for i = 1, BULBS do
-				local bulb = bulbs[i]
-				local wave = 0.5 + 0.5 * math.sin(clock * 2.6 + bulb[3])
-				bulb[1].BackgroundTransparency = 0.9 - 0.25 * wave
-				bulb[2].BackgroundTransparency = 0.35 - 0.35 * wave
-			end
-		end)
-
-		local function Burst()
-			local origin = UDim2.new(0.12 + math.random() * 0.76, 0, 0.1 + math.random() * 0.28, 0)
-			local color = palette[math.random(#palette)]
-			local reach = 70 + math.random(0, 60)
-			local rings = { { 18, reach, color }, { 10, reach * 0.55, Color3.fromRGB(255, 244, 220) } }
-			for r = 1, #rings do
-				local ring = rings[r]
-				for k = 1, ring[1] do
-					local angle = k / ring[1] * math.tau
-					local dot = Create("Frame", {
-						AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(5, 5), Position = origin, BackgroundColor3 = ring[3], BorderSizePixel = 0,
-						Parent = gui, Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-					})
-					Tween(dot, 1.3, Quad, Out, {
-						Position = origin + UDim2.fromOffset(math.cos(angle) * ring[2], math.sin(angle) * ring[2] + 18),
-						BackgroundTransparency = 1, Size = UDim2.fromOffset(2, 2)
-					})
-					task.delay(1.4, dot.Destroy, dot)
-				end
-			end
-		end
-
-		task.spawn(function()
-			while alive do
-				task.wait(math.random(55, 110) / 10)
-				if alive and cfg.Fireworks then Burst() end
-			end
-		end)
-
-		Refs.NewYearUpdate = Update
-		Refs.ShaderFx = function()
-			alive = false
-			Refs.NewYearUpdate = nil
-			connection:Disconnect()
-			for i = 1, #loops do loops[i]:Cancel() end
-			snowField:Destroy()
-			glintField:Destroy()
-			gui:Destroy()
-			Lib.SweepNewYearShader()
-		end
 	end
 
 	do
@@ -28834,10 +27883,8 @@ do
 	local View_Visuals = MakeFeaturesTab("Visuals", 44)
 	local View_Movement = MakeFeaturesTab("Movement", 84)
 	local View_Protect = MakeFeaturesTab("Protect", 124)
-	local View_Shaders = MakeFeaturesTab("Shaders", 164)
 	local View_Misc = MakeFeaturesTab("Misc", 204)
 	local View_Server = MakeFeaturesTab("Server", 244)
-	local View_Teleport = MakeFeaturesTab("Teleport", 284)
 
 	local function MakeScroll(view, quiet)
 		local scr = Lib.Create("ScrollingFrame", {
@@ -28857,10 +27904,8 @@ do
 	local VisualsScroll = MakeScroll(View_Visuals)
 	local MovementScroll = MakeScroll(View_Movement)
 	local ProtectScroll = MakeScroll(View_Protect)
-	local ShadersScroll = MakeScroll(View_Shaders)
 	local MiscScroll = MakeScroll(View_Misc)
 	local ServerScroll = MakeScroll(View_Server)
-	local TeleportScroll = MakeScroll(View_Teleport)
 
 	do
 		local QoLView = MakeFeaturesTab("QoL", 324)
@@ -28920,47 +27965,6 @@ do
 
 	Lib.BuildProtect(ProtectScroll)
 
-	local ShadersGroup = Lib.CreateFeatureGroup(ShadersScroll, "Post-Processing & Atmosphere", 1)
-	Lib.BuildRTXShader(ShadersGroup)
-	Lib.CreateSettingToggleItem(ShadersGroup, "Cyberpunk Neon", "Midnight atmosphere, hyper-saturated neon glow & violet-cyan tone", State.Shader_Cyberpunk, function(val)
-		State.Shader_Cyberpunk = val
-		if val then Lib.ExclusiveShader("Cyberpunk Neon") Lib.ApplyCyberpunkShader() else Lib.ResetShaders() end
-	end)
-	Lib.NeonSet = select(2, Lib.CreateColorItem(ShadersGroup, "Neon Color", State, "CyberpunkColor", false, Lib.RetintCyberpunk))
-	Lib.ConfigExtras.Shaders = {
-		Dump = function()
-			local color = State.CyberpunkColor
-			local year = State.NewYearCfg
-			return { Neon = { math.round(color.R * 255), math.round(color.G * 255), math.round(color.B * 255) }, RTX = Lib.RTXDump(), NewYear = { Garland = year.Garland, Fireworks = year.Fireworks } }
-		end,
-		Apply = function(data)
-			local rgb = data.Neon
-			if type(rgb) == "table" and #rgb == 3 then Lib.NeonSet(Color3.fromRGB(rgb[1], rgb[2], rgb[3])) end
-			if type(data.RTX) == "table" then Lib.RTXApply(data.RTX) end
-			local year = data.NewYear
-			if type(year) == "table" then
-								if type(year.Garland) == "boolean" then Lib.ToggleControls["Garland"].Set(year.Garland) end
-				if type(year.Fireworks) == "boolean" then Lib.ToggleControls["Fireworks"].Set(year.Fireworks) end
-			end
-		end
-	}
-	Lib.CreateSettingToggleItem(ShadersGroup, "Silent Hill Fog", "Heavy, dense fog, low visibility & desaturated horror atmosphere", State.Shader_SilentHill, function(val)
-		State.Shader_SilentHill = val
-		if val then Lib.ExclusiveShader("Silent Hill Fog") Lib.ApplySilentHillShader() else Lib.ResetShaders() end
-	end)
-	Lib.CreateSettingToggleItem(ShadersGroup, "Halloween Nightmare", "Blood-red fog, flickering light, lightning flashes & a pulsing vignette", State.Shader_Halloween, function(val)
-		State.Shader_Halloween = val
-		if val then Lib.ExclusiveShader("Halloween Nightmare") Lib.ApplyHalloweenShader() else Lib.ResetShaders() end
-	end)
-	Lib.CreateSettingToggleItem(ShadersGroup, "New Year Magic", "Winter night, falling snow, a twinkling garland & fireworks", State.Shader_NewYear, function(val)
-		State.Shader_NewYear = val
-		if val then Lib.ExclusiveShader("New Year Magic") Lib.ApplyNewYearShader() else Lib.ResetShaders() end
-	end)
-
-	Lib.CreateSettingToggleItem(ShadersGroup, "Fireworks", "Occasional fireworks over the screen", State.NewYearCfg.Fireworks, function(val)
-		State.NewYearCfg.Fireworks = val
-	end, true)
-
 	local MiscPlayerGroup = Lib.CreateFeatureGroup(MiscScroll, "Session", 1)
 	Lib.CreateSettingToggleItem(MiscPlayerGroup, "Anti-AFK", "Prevents Roblox 20-minute idle disconnect", State.AntiAFK, function(val)
 		State.AntiAFK = val
@@ -28978,409 +27982,6 @@ do
 
 	Lib.BuildFavorites(Lib.FavView)
 
-	do
-		local Quint, Quad, Back, Out = Enum.EasingStyle.Quint, Enum.EasingStyle.Quad, Enum.EasingStyle.Back, Enum.EasingDirection.Out
-		local Tween, Create = Lib.Tween, Lib.Create
-		local HEAD = "rbxassetid://113533839488998"
-		local Rows, V, S = {}, {}, { open = false, built = false, query = "", total = 0, token = 0, tpToken = 0 }
-
-		local function Interactive(button, canAct, onEnter, onLeave)
-			local scale = Create("UIScale", { Parent = button })
-			button.MouseEnter:Connect(function()
-				if not canAct() then return end
-				Tween(scale, 0.25, Quint, Out, { Scale = 1.03 })
-				onEnter()
-			end)
-			button.MouseLeave:Connect(function()
-				Tween(scale, 0.3, Quint, Out, { Scale = 1 })
-				onLeave()
-			end)
-			button.MouseButton1Down:Connect(function()
-				if canAct() then Tween(scale, 0.08, Quad, Out, { Scale = 0.95 }) end
-			end)
-			button.MouseButton1Up:Connect(function()
-				Tween(scale, 0.35, Back, Out, { Scale = 1 })
-			end)
-		end
-
-		local function Reveal(label, x, y, transparency)
-			label.TextTransparency = 1
-			label.Position = UDim2.fromOffset(x + 12, y)
-			Tween(label, 0.45, Quint, Out, { TextTransparency = transparency, Position = UDim2.fromOffset(x, y) })
-		end
-
-		local Card = Create("Frame", {
-			Size = UDim2.new(1, 0, 0, 148), BackgroundColor3 = Color3.fromRGB(15, 15, 15), LayoutOrder = 1, ClipsDescendants = true, Parent = TeleportScroll,
-			Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
-			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.7 })
-		})
-		Lib.RegisterThemeElement(Card, "BackgroundColor3", 0.5)
-
-		V.Glow = Create("ImageLabel", {
-			Size = UDim2.fromOffset(130, 130), Position = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
-			Image = "rbxassetid://1316045217", ImageTransparency = 1, Parent = Card
-		})
-		local Ring = Create("Frame", {
-			Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(16, 16), BackgroundTransparency = 1, Parent = Card,
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-		})
-		V.RingStroke = Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5, Transparency = 0.88, Parent = Ring })
-		V.Avatar = Create("ImageLabel", {
-			Size = UDim2.fromOffset(58, 58), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(24, 24, 24),
-			Image = HEAD, ImageTransparency = 0.6, Parent = Ring,
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-		})
-		V.AvatarScale = Create("UIScale", { Parent = V.Avatar })
-
-		local function Label(y, size, font, text, role, transparency)
-			local label = Create("TextLabel", {
-				Size = UDim2.new(1, -112, 0, size + 6), Position = UDim2.fromOffset(98, y), BackgroundTransparency = 1, Text = text, TextTransparency = transparency,
-				TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = size, Font = font, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = Card
-			})
-			Lib.RegisterThemeText(label, role)
-			return label
-		end
-		V.Name = Label(18, 16, Enum.Font.GothamBold, "No Player Selected", "Primary", 0.35)
-		V.User = Label(42, 12, Enum.Font.Gotham, "Select an active player from the menu below", "Secondary", 0)
-		V.Reg = Label(60, 11, Enum.Font.GothamMedium, "Registered: —", "Secondary", 0.2)
-
-		local Buttons = Create("Frame", {
-			Size = UDim2.new(1, -32, 0, 36), Position = UDim2.new(0, 16, 1, -52), BackgroundTransparency = 1, Parent = Card,
-			Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) })
-		})
-		V.Tp = Create("TextButton", {
-			Size = UDim2.new(0.5, -5, 1, 0), BackgroundColor3 = Color3.fromRGB(245, 245, 245), BackgroundTransparency = 0.65, Text = "Teleport", TextTransparency = 0.5,
-			TextColor3 = Color3.fromRGB(0, 0, 0), TextSize = 13, Font = Enum.Font.GothamBold, AutoButtonColor = false, Parent = Buttons,
-			Create("UICorner", { CornerRadius = UDim.new(0, 8) })
-		})
-		V.Sp = Create("TextButton", {
-			Size = UDim2.new(0.5, -5, 1, 0), BackgroundColor3 = Color3.fromRGB(26, 26, 26), BackgroundTransparency = 0.65, Text = "Spectate", TextTransparency = 0.5,
-			TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 13, Font = Enum.Font.GothamBold, AutoButtonColor = false, Parent = Buttons,
-			Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.6 })
-		})
-
-		local function HasTarget()
-			return State.TeleportTarget ~= nil
-		end
-
-		Interactive(V.Tp, HasTarget, function()
-			Tween(V.Tp, 0.2, Quad, Out, { BackgroundColor3 = Color3.new(1, 1, 1) })
-		end, function()
-			Tween(V.Tp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(245, 245, 245) })
-		end)
-		Interactive(V.Sp, HasTarget, function()
-			if not State.IsSpectating then Tween(V.Sp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(40, 40, 40) }) end
-		end, function()
-			if not State.IsSpectating then Tween(V.Sp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(26, 26, 26) }) end
-		end)
-
-		local function Paint()
-			local on = State.TeleportTarget ~= nil
-			local transparency = on and 0 or 0.65
-			local text = on and 0 or 0.5
-			Tween(V.Tp, 0.3, Quint, Out, { BackgroundTransparency = transparency, TextTransparency = text })
-			Tween(V.Sp, 0.3, Quint, Out, { BackgroundTransparency = transparency, TextTransparency = text })
-		end
-
-		local function StopSpectating()
-			State.IsSpectating = false
-			V.Sp.Text = "Spectate"
-			Tween(V.Sp, 0.25, Quad, Out, { BackgroundColor3 = Color3.fromRGB(26, 26, 26), TextColor3 = Color3.fromRGB(240, 240, 240) })
-			local hum = App.Player.Character and App.Player.Character:FindFirstChildOfClass("Humanoid")
-			if hum then App.Camera.CameraSubject = hum end
-		end
-
-		local function SetTarget(plr)
-			if plr and not plr.Parent then plr = nil end
-			local prev = State.TeleportTarget
-			if plr == prev then return end
-			State.TeleportTarget = plr
-			local prevRow = prev and Rows[prev]
-			if prevRow then prevRow.Mark(false) end
-
-			if not plr then
-				if State.IsSpectating then StopSpectating() end
-				if V.Pulse then V.Pulse:Cancel() end
-				Tween(V.Glow, 0.4, Quad, Out, { ImageTransparency = 1 })
-				Tween(V.RingStroke, 0.4, Quad, Out, { Transparency = 0.88 })
-				V.Avatar.Image = HEAD
-				V.Avatar.ImageTransparency = 0.6
-				V.Name.Text = "No Player Selected"
-				V.User.Text = "Select an active player from the menu below"
-				V.Reg.Text = "Registered: —"
-				Reveal(V.Name, 98, 18, 0.35)
-				Reveal(V.User, 98, 42, 0)
-				Reveal(V.Reg, 98, 60, 0.2)
-			else
-				V.Avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=150&h=150"
-				V.Avatar.ImageTransparency = 0
-				V.AvatarScale.Scale = 0.6
-				Tween(V.AvatarScale, 0.55, Back, Out, { Scale = 1 })
-				V.RingStroke.Transparency = 0.1
-				Tween(V.RingStroke, 0.9, Quint, Out, { Transparency = 0.6 })
-				V.Glow.ImageTransparency = 0.9
-				V.Glow.Size = UDim2.fromOffset(130, 130)
-				if V.Pulse then V.Pulse:Cancel() end
-				V.Pulse = Services.Tween:Create(V.Glow, TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.95, Size = UDim2.fromOffset(160, 160) })
-				V.Pulse:Play()
-				V.Name.Text = plr.DisplayName
-				V.User.Text = "@" .. plr.Name
-				V.Reg.Text = "Registered: " .. os.date("%d.%m.%Y", os.time() - plr.AccountAge * 86400)
-				Reveal(V.Name, 98, 18, 0)
-				Reveal(V.User, 98, 42, 0)
-				Reveal(V.Reg, 98, 60, 0.2)
-				if State.IsSpectating then
-					local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
-					if hum then App.Camera.CameraSubject = hum else StopSpectating() end
-				end
-				local row = Rows[plr]
-				if row then row.Mark(true) end
-			end
-			Paint()
-		end
-
-		Card.Destroying:Connect(function()
-			if V.Pulse then V.Pulse:Cancel() end
-		end)
-
-		V.Tp.MouseButton1Click:Connect(function()
-			local plr = State.TeleportTarget
-			if not plr then return end
-			Lib.PlayClick()
-			local char = plr.Character
-			local targetRoot = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
-			local myChar = App.Player.Character
-			local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar:FindFirstChild("Torso"))
-			if not (targetRoot and myRoot) then return end
-			Lib.TeleHistory.Record(plr.DisplayName, myRoot, targetRoot.CFrame * CFrame.new(0, 0, 3))
-			S.tpToken += 1
-			local token = S.tpToken
-			V.Tp.Text = "Teleported! ✓"
-			task.delay(1.2, function()
-				if S.tpToken == token and V.Tp.Parent then V.Tp.Text = "Teleport" end
-			end)
-		end)
-
-		V.Sp.MouseButton1Click:Connect(function()
-			local plr = State.TeleportTarget
-			if not plr then return end
-			Lib.PlayClick()
-			if State.IsSpectating then
-				StopSpectating()
-				return
-			end
-			local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
-			if not hum then return end
-			State.IsSpectating = true
-			App.Camera.CameraSubject = hum
-			V.Sp.Text = "Stop Spectating"
-			Tween(V.Sp, 0.25, Quad, Out, { BackgroundColor3 = Color3.fromRGB(220, 50, 50), TextColor3 = Color3.fromRGB(255, 255, 255) })
-		end)
-
-		local ListCard = Create("Frame", {
-			Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Color3.fromRGB(15, 15, 15), LayoutOrder = 2, ClipsDescendants = true, Parent = TeleportScroll,
-			Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
-			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.7 })
-		})
-		Lib.RegisterThemeElement(ListCard, "BackgroundColor3", 0.5)
-
-		local Header = Create("TextButton", {
-			Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = ListCard,
-			Create("UICorner", { CornerRadius = UDim.new(0, 10) })
-		})
-		Header.MouseEnter:Connect(function() Tween(Header, 0.2, Quad, Out, { BackgroundTransparency = 0.96 }) end)
-		Header.MouseLeave:Connect(function() Tween(Header, 0.25, Quad, Out, { BackgroundTransparency = 1 }) end)
-
-		local Title = Create("TextLabel", {
-			Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(16, 0), BackgroundTransparency = 1, Text = "Select Target Player",
-			TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = Header
-		})
-		Lib.RegisterThemeText(Title, "Primary")
-
-		local Pill = Create("Frame", {
-			Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -44, 0.5, 0),
-			BackgroundColor3 = Color3.fromRGB(22, 22, 22), Parent = Header,
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			Create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
-		})
-		Lib.RegisterThemeElement(Pill, "BackgroundColor3", 0.7)
-		V.Count = Create("TextLabel", {
-			Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = "0",
-			TextColor3 = Color3.fromRGB(200, 200, 200), TextSize = 11, Font = Enum.Font.GothamBold, Parent = Pill
-		})
-		Lib.RegisterThemeText(V.Count, "Secondary")
-
-		V.Arrow = Create("TextLabel", {
-			Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0), BackgroundTransparency = 1, Text = "▼",
-			TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 11, Font = Enum.Font.GothamMedium, Parent = Header
-		})
-		Lib.RegisterThemeText(V.Arrow, "Secondary")
-
-		V.ListGroup = Create("CanvasGroup", {
-			Size = UDim2.new(1, -24, 0, 200), Position = UDim2.fromOffset(12, 98), BackgroundTransparency = 1, GroupTransparency = 1, Parent = ListCard
-		})
-		V.Scroll = Create("ScrollingFrame", {
-			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(80, 80, 80), BorderSizePixel = 0,
-			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = V.ListGroup,
-			Create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
-			Create("UIPadding", { PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 4) })
-		})
-		V.Empty = Create("TextLabel", {
-			Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 70), BackgroundTransparency = 1, Text = "No other players in this server", Visible = false,
-			TextColor3 = Color3.fromRGB(120, 120, 120), TextSize = 12, Font = Enum.Font.GothamMedium, Parent = V.ListGroup
-		})
-		Lib.RegisterThemeText(V.Empty, "Secondary")
-
-		local function Filter()
-			local query, shown = S.query, 0
-			for _, row in pairs(Rows) do
-				local visible = query == "" or row.key:find(query, 1, true) ~= nil
-				row.wrap.Visible = visible
-				if visible then shown += 1 end
-			end
-			V.Empty.Visible = shown == 0
-			V.Empty.Text = S.total == 0 and "No other players in this server" or "No players found"
-		end
-
-		Lib.MakeSearchBox(ListCard, "Search", UDim2.fromOffset(12, 60), UDim2.new(1, -24, 0, 30), 0.1, function(text)
-			S.query = text:lower()
-			Filter()
-		end)
-
-		local function MakeRow(plr)
-			local wrap = Create("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1, Parent = V.Scroll })
-			local row = Create("TextButton", {
-				Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(22, 22, 22), AutoButtonColor = false, Text = "", Parent = wrap,
-				Create("UICorner", { CornerRadius = UDim.new(0, 8) })
-			})
-			Lib.RegisterThemeElement(row, "BackgroundColor3", 0.7)
-			local bar = Create("Frame", {
-				Size = UDim2.fromOffset(3, 0), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.5, 0), BackgroundColor3 = Lib.Palette.SwitchOn, BorderSizePixel = 0, Parent = row,
-				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-			})
-			Create("ImageLabel", {
-				Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0, 16, 0.5, -17), BackgroundColor3 = Color3.fromRGB(30, 30, 30),
-				Image = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=100&h=100", Parent = row,
-				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-			})
-			local name = Create("TextLabel", {
-				Size = UDim2.new(1, -176, 0, 18), Position = UDim2.fromOffset(60, 8), BackgroundTransparency = 1, Text = plr.DisplayName, TextColor3 = Color3.fromRGB(240, 240, 240),
-				TextSize = 13, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row
-			})
-			Lib.RegisterThemeText(name, "Primary")
-			local user = Create("TextLabel", {
-				Size = UDim2.new(1, -176, 0, 16), Position = UDim2.fromOffset(60, 26), BackgroundTransparency = 1, Text = "@" .. plr.Name, TextColor3 = Color3.fromRGB(130, 130, 130),
-				TextSize = 11, Font = Enum.Font.Gotham, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row
-			})
-			Lib.RegisterThemeText(user, "Secondary")
-			local reg = Create("TextLabel", {
-				Size = UDim2.fromOffset(105, 18), Position = UDim2.new(1, -115, 0.5, -9), BackgroundTransparency = 1, Text = "Reg: " .. os.date("%d.%m.%Y", os.time() - plr.AccountAge * 86400),
-				TextColor3 = Color3.fromRGB(115, 115, 115), TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Parent = row
-			})
-			Lib.RegisterThemeText(reg, "Secondary")
-
-			local selected = false
-			local function Rest()
-				return selected and Lib.Lighten(Lib.Theme.Item, 0.07) or Lib.Theme.Item
-			end
-			row.MouseEnter:Connect(function()
-				Tween(row, 0.18, Quad, Out, { BackgroundColor3 = Lib.Lighten(Lib.Theme.Item, selected and 0.1 or 0.04) })
-			end)
-			row.MouseLeave:Connect(function()
-				Tween(row, 0.22, Quad, Out, { BackgroundColor3 = Rest() })
-			end)
-			row.MouseButton1Click:Connect(function()
-				Lib.PlayClick()
-				SetTarget(plr)
-			end)
-
-			Rows[plr] = {
-				wrap = wrap,
-				btn = row,
-				key = (plr.DisplayName .. " " .. plr.Name):lower(),
-				Mark = function(on)
-					selected = on
-					Tween(bar, 0.35, Back, Out, { Size = UDim2.fromOffset(3, on and 24 or 0) })
-					Tween(row, 0.25, Quad, Out, { BackgroundColor3 = Rest() })
-				end
-			}
-			if State.TeleportTarget == plr then
-				selected = true
-				bar.Size = UDim2.fromOffset(3, 24)
-				row.BackgroundColor3 = Rest()
-			end
-		end
-
-		local function Sync(skip)
-			local others, seen = {}, {}
-			local list = Services.Players:GetPlayers()
-			for i = 1, #list do
-				local plr = list[i]
-				if plr ~= App.Player and plr ~= skip then
-					others[#others + 1] = plr
-					seen[plr] = true
-				end
-			end
-			S.total = #others
-			V.Count.Text = tostring(#others)
-			for plr, row in pairs(Rows) do
-				if not seen[plr] then
-					row.wrap:Destroy()
-					Rows[plr] = nil
-				end
-			end
-			if not S.built then return end
-			table.sort(others, function(a, b)
-				return a.DisplayName:lower() < b.DisplayName:lower()
-			end)
-			for i = 1, #others do
-				local plr = others[i]
-				if not Rows[plr] then MakeRow(plr) end
-				Rows[plr].wrap.LayoutOrder = i
-			end
-			Filter()
-		end
-
-		Header.MouseButton1Click:Connect(function()
-			Lib.PlayClick()
-			S.open = not S.open
-			S.token += 1
-			local token, open = S.token, S.open
-			if open and not S.built then
-				S.built = true
-				Sync()
-			end
-			Tween(V.Arrow, 0.3, Quint, Out, { Rotation = open and 180 or 0 })
-			Tween(ListCard, 0.4, Quint, Out, { Size = UDim2.new(1, 0, 0, open and 308 or 54) })
-			Tween(V.ListGroup, open and 0.4 or 0.2, Quad, Out, { GroupTransparency = open and 0 or 1 })
-			if not open then return end
-			for _, row in pairs(Rows) do
-				local btn = row.btn
-				btn.Position = UDim2.fromOffset(18, 0)
-				task.delay(math.min(row.wrap.LayoutOrder, 8) * 0.035, function()
-					if S.token == token and btn.Parent then Tween(btn, 0.45, Quint, Out, { Position = UDim2.new() }) end
-				end)
-			end
-		end)
-
-		Lib.C(Services.Players.PlayerAdded, function() Sync() end)
-		Lib.C(Services.Players.PlayerRemoving, function(plr)
-			if State.TeleportTarget == plr then SetTarget(nil) end
-			Sync(plr)
-		end)
-		Sync()
-	end
-
-	local TeleportToolsGroup = Lib.CreateFeatureGroup(TeleportScroll, "Teleport Utilities", 4)
-	Lib.CreateSettingToggleItem(TeleportToolsGroup, "Teleport Tool", "Gives a tool to click anywhere on map to instantly teleport", State.Tool_Teleport, function(val)
-		State.Tool_Teleport = val
-		if val then Refs.Tools.TeleportTool.Parent = App.Player.Backpack else pcall(function() Refs.Tools.TeleportTool.Parent = nil end) end
-	end, true)
-
-	Lib.TeleportPlus.Build(TeleportScroll)
-	Lib.Waypoints.Build(TeleportScroll)
-	Lib.InitPalette()
 
 	local ServerSettingsModalBackdrop = Lib.Create("TextButton", { Name = "ServerSettingsModalBackdrop", Size = UDim2.new(1, 0, 1, 0), BackgroundColor3 = Color3.fromRGB(0, 0, 0), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 30, Parent = UI.Main })
 	local ServerSettingsWindow = Lib.Create("Frame", { Size = UDim2.fromOffset(340, 330), Position = UDim2.new(0.5, 0, 0.5, 0), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(16, 16, 16), ClipsDescendants = true, ZIndex = 31, Parent = ServerSettingsModalBackdrop, Lib.Create("UICorner", { CornerRadius = UDim.new(0, 10) }), Lib.Create("UIStroke", { Color = Color3.fromRGB(40, 40, 40), Thickness = 1, Transparency = 0.4 }) })
@@ -31242,7 +29843,7 @@ end
 Lib.FeatureToggles = {
 	"Bunny Hop", "Box ESP", "Name ESP", "Health ESP", "Distance ESP", "Tool ESP", "Tracer ESP", "Off-Screen Arrows", "Head Dot", "View Direction Line", "Skeleton ESP", "Chams", "History ESP", "Gradient ESP", "Item ESP", "Hat", "Face Mask", "Halo", "Orbit", "New Year Hat", "New Year Snow", "New Year Timer", "New Year Fireworks", "Custom Crosshair", "Custom Mouse", "Boost FPS", "FullBright", "Remove Texture", "Part Deleted",
 	"No Fog", "Time Changer", "Ambient Color", "Atmosphere Tint", "Color Grade", "Bloom", "Custom Skybox", "Terrain Recolor", "World Recolor",
-	"Fly", "Anti Fling", "Anti Sit", "Anti Void", "Anti Stun", "Anti Ragdoll", "RTX Shader", "Cyberpunk Neon", "Silent Hill Fog", "Halloween Nightmare",
+	"Fly", "Anti Fling", "Anti Sit", "Anti Void", "Anti Stun", "Anti Ragdoll",
 	"Freecam", "Cinematic Mode", "Spectate Player", "Follow Player", "Bring Parts", "Complete Suspension", "Usual Lag", "Anti-AFK", "Noclip", "Invisibility", "Auto Reconnect", "Teleport Tool",
 	"Cframe Aim", "Mouse Aim", "Silent Aim", "Trigger Bot", "Zero Recoil", "Zero Spread"
 }
@@ -31338,7 +29939,7 @@ function Lib.BuildBindManager(view)
 		return bind and InputName(bind.Input) or nil
 	end
 
-	local CAT_LIST = { "Actions", "Visuals", "Movement", "Combat", "Protect", "Shaders", "Players", "Camera", "Misc", "Server", "Teleport", "QoL" }
+	local CAT_LIST = { "Actions", "Visuals", "Movement", "Combat", "Protect", "Players", "Camera", "Misc", "Server", "Teleport", "QoL" }
 	local CAT_ORDER = {}
 	for i, name in ipairs(CAT_LIST) do CAT_ORDER[name] = i end
 	CAT_ORDER.Other = #CAT_LIST + 1
@@ -32239,12 +30840,427 @@ do
 	Lib.SwitchSettingsTab, MakeSettingsTab, SettingsViews = Lib.CreateTabSystem(SettingsSection, SettingsTabs, "CurrentSettingsTab")
 
 	
+	local View_Teleport = MakeSettingsTab("Teleport", 50, 92450542426061)
+	local TeleportScroll = Lib.Create("ScrollingFrame", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+		ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100), ScrollingDirection = Enum.ScrollingDirection.Y,
+		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = View_Teleport,
+		Lib.Create("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Lib.Create("UIPadding", { PaddingTop = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 15) })
+	})
+	Lib.SearchScrolls[TeleportScroll] = true
+	Lib.BindCanvas(TeleportScroll, 20)
 	local View_Config = MakeSettingsTab("Config", 90, 92450542426061)
 
 	for _, spec in ipairs({}) do
 		local ok, err = pcall(spec[4], MakeSettingsTab(spec[1], spec[2], spec[3]))
 		if not ok then warn("[SeptusHub] " .. spec[1] .. ": " .. tostring(err)) end
 	end
+
+
+	do
+		local Quint, Quad, Back, Out = Enum.EasingStyle.Quint, Enum.EasingStyle.Quad, Enum.EasingStyle.Back, Enum.EasingDirection.Out
+		local Tween, Create = Lib.Tween, Lib.Create
+		local HEAD = "rbxassetid://113533839488998"
+		local Rows, V, S = {}, {}, { open = false, built = false, query = "", total = 0, token = 0, tpToken = 0 }
+
+		local function Interactive(button, canAct, onEnter, onLeave)
+			local scale = Create("UIScale", { Parent = button })
+			button.MouseEnter:Connect(function()
+				if not canAct() then return end
+				Tween(scale, 0.25, Quint, Out, { Scale = 1.03 })
+				onEnter()
+			end)
+			button.MouseLeave:Connect(function()
+				Tween(scale, 0.3, Quint, Out, { Scale = 1 })
+				onLeave()
+			end)
+			button.MouseButton1Down:Connect(function()
+				if canAct() then Tween(scale, 0.08, Quad, Out, { Scale = 0.95 }) end
+			end)
+			button.MouseButton1Up:Connect(function()
+				Tween(scale, 0.35, Back, Out, { Scale = 1 })
+			end)
+		end
+
+		local function Reveal(label, x, y, transparency)
+			label.TextTransparency = 1
+			label.Position = UDim2.fromOffset(x + 12, y)
+			Tween(label, 0.45, Quint, Out, { TextTransparency = transparency, Position = UDim2.fromOffset(x, y) })
+		end
+
+		local Card = Create("Frame", {
+			Size = UDim2.new(1, 0, 0, 148), BackgroundColor3 = Color3.fromRGB(15, 15, 15), LayoutOrder = 1, ClipsDescendants = true, Parent = TeleportScroll,
+			Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
+			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.7 })
+		})
+		Lib.RegisterThemeElement(Card, "BackgroundColor3", 0.5)
+
+		V.Glow = Create("ImageLabel", {
+			Size = UDim2.fromOffset(130, 130), Position = UDim2.fromOffset(50, 50), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
+			Image = "rbxassetid://1316045217", ImageTransparency = 1, Parent = Card
+		})
+		local Ring = Create("Frame", {
+			Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(16, 16), BackgroundTransparency = 1, Parent = Card,
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+		})
+		V.RingStroke = Create("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.5, Transparency = 0.88, Parent = Ring })
+		V.Avatar = Create("ImageLabel", {
+			Size = UDim2.fromOffset(58, 58), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Color3.fromRGB(24, 24, 24),
+			Image = HEAD, ImageTransparency = 0.6, Parent = Ring,
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+		})
+		V.AvatarScale = Create("UIScale", { Parent = V.Avatar })
+
+		local function Label(y, size, font, text, role, transparency)
+			local label = Create("TextLabel", {
+				Size = UDim2.new(1, -112, 0, size + 6), Position = UDim2.fromOffset(98, y), BackgroundTransparency = 1, Text = text, TextTransparency = transparency,
+				TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = size, Font = font, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = Card
+			})
+			Lib.RegisterThemeText(label, role)
+			return label
+		end
+		V.Name = Label(18, 16, Enum.Font.GothamBold, "No Player Selected", "Primary", 0.35)
+		V.User = Label(42, 12, Enum.Font.Gotham, "Select an active player from the menu below", "Secondary", 0)
+		V.Reg = Label(60, 11, Enum.Font.GothamMedium, "Registered: —", "Secondary", 0.2)
+
+		local Buttons = Create("Frame", {
+			Size = UDim2.new(1, -32, 0, 36), Position = UDim2.new(0, 16, 1, -52), BackgroundTransparency = 1, Parent = Card,
+			Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10) })
+		})
+		V.Tp = Create("TextButton", {
+			Size = UDim2.new(0.5, -5, 1, 0), BackgroundColor3 = Color3.fromRGB(245, 245, 245), BackgroundTransparency = 0.65, Text = "Teleport", TextTransparency = 0.5,
+			TextColor3 = Color3.fromRGB(0, 0, 0), TextSize = 13, Font = Enum.Font.GothamBold, AutoButtonColor = false, Parent = Buttons,
+			Create("UICorner", { CornerRadius = UDim.new(0, 8) })
+		})
+		V.Sp = Create("TextButton", {
+			Size = UDim2.new(0.5, -5, 1, 0), BackgroundColor3 = Color3.fromRGB(26, 26, 26), BackgroundTransparency = 0.65, Text = "Spectate", TextTransparency = 0.5,
+			TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 13, Font = Enum.Font.GothamBold, AutoButtonColor = false, Parent = Buttons,
+			Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.6 })
+		})
+
+		local function HasTarget()
+			return State.TeleportTarget ~= nil
+		end
+
+		Interactive(V.Tp, HasTarget, function()
+			Tween(V.Tp, 0.2, Quad, Out, { BackgroundColor3 = Color3.new(1, 1, 1) })
+		end, function()
+			Tween(V.Tp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(245, 245, 245) })
+		end)
+		Interactive(V.Sp, HasTarget, function()
+			if not State.IsSpectating then Tween(V.Sp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(40, 40, 40) }) end
+		end, function()
+			if not State.IsSpectating then Tween(V.Sp, 0.2, Quad, Out, { BackgroundColor3 = Color3.fromRGB(26, 26, 26) }) end
+		end)
+
+		local function Paint()
+			local on = State.TeleportTarget ~= nil
+			local transparency = on and 0 or 0.65
+			local text = on and 0 or 0.5
+			Tween(V.Tp, 0.3, Quint, Out, { BackgroundTransparency = transparency, TextTransparency = text })
+			Tween(V.Sp, 0.3, Quint, Out, { BackgroundTransparency = transparency, TextTransparency = text })
+		end
+
+		local function StopSpectating()
+			State.IsSpectating = false
+			V.Sp.Text = "Spectate"
+			Tween(V.Sp, 0.25, Quad, Out, { BackgroundColor3 = Color3.fromRGB(26, 26, 26), TextColor3 = Color3.fromRGB(240, 240, 240) })
+			local hum = App.Player.Character and App.Player.Character:FindFirstChildOfClass("Humanoid")
+			if hum then App.Camera.CameraSubject = hum end
+		end
+
+		local function SetTarget(plr)
+			if plr and not plr.Parent then plr = nil end
+			local prev = State.TeleportTarget
+			if plr == prev then return end
+			State.TeleportTarget = plr
+			local prevRow = prev and Rows[prev]
+			if prevRow then prevRow.Mark(false) end
+
+			if not plr then
+				if State.IsSpectating then StopSpectating() end
+				if V.Pulse then V.Pulse:Cancel() end
+				Tween(V.Glow, 0.4, Quad, Out, { ImageTransparency = 1 })
+				Tween(V.RingStroke, 0.4, Quad, Out, { Transparency = 0.88 })
+				V.Avatar.Image = HEAD
+				V.Avatar.ImageTransparency = 0.6
+				V.Name.Text = "No Player Selected"
+				V.User.Text = "Select an active player from the menu below"
+				V.Reg.Text = "Registered: —"
+				Reveal(V.Name, 98, 18, 0.35)
+				Reveal(V.User, 98, 42, 0)
+				Reveal(V.Reg, 98, 60, 0.2)
+			else
+				V.Avatar.Image = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=150&h=150"
+				V.Avatar.ImageTransparency = 0
+				V.AvatarScale.Scale = 0.6
+				Tween(V.AvatarScale, 0.55, Back, Out, { Scale = 1 })
+				V.RingStroke.Transparency = 0.1
+				Tween(V.RingStroke, 0.9, Quint, Out, { Transparency = 0.6 })
+				V.Glow.ImageTransparency = 0.9
+				V.Glow.Size = UDim2.fromOffset(130, 130)
+				if V.Pulse then V.Pulse:Cancel() end
+				V.Pulse = Services.Tween:Create(V.Glow, TweenInfo.new(2.4, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { ImageTransparency = 0.95, Size = UDim2.fromOffset(160, 160) })
+				V.Pulse:Play()
+				V.Name.Text = plr.DisplayName
+				V.User.Text = "@" .. plr.Name
+				V.Reg.Text = "Registered: " .. os.date("%d.%m.%Y", os.time() - plr.AccountAge * 86400)
+				Reveal(V.Name, 98, 18, 0)
+				Reveal(V.User, 98, 42, 0)
+				Reveal(V.Reg, 98, 60, 0.2)
+				if State.IsSpectating then
+					local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+					if hum then App.Camera.CameraSubject = hum else StopSpectating() end
+				end
+				local row = Rows[plr]
+				if row then row.Mark(true) end
+			end
+			Paint()
+		end
+
+		Card.Destroying:Connect(function()
+			if V.Pulse then V.Pulse:Cancel() end
+		end)
+
+		V.Tp.MouseButton1Click:Connect(function()
+			local plr = State.TeleportTarget
+			if not plr then return end
+			Lib.PlayClick()
+			local char = plr.Character
+			local targetRoot = char and (char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso"))
+			local myChar = App.Player.Character
+			local myRoot = myChar and (myChar:FindFirstChild("HumanoidRootPart") or myChar:FindFirstChild("Torso"))
+			if not (targetRoot and myRoot) then return end
+			Lib.TeleHistory.Record(plr.DisplayName, myRoot, targetRoot.CFrame * CFrame.new(0, 0, 3))
+			S.tpToken += 1
+			local token = S.tpToken
+			V.Tp.Text = "Teleported! ✓"
+			task.delay(1.2, function()
+				if S.tpToken == token and V.Tp.Parent then V.Tp.Text = "Teleport" end
+			end)
+		end)
+
+		V.Sp.MouseButton1Click:Connect(function()
+			local plr = State.TeleportTarget
+			if not plr then return end
+			Lib.PlayClick()
+			if State.IsSpectating then
+				StopSpectating()
+				return
+			end
+			local hum = plr.Character and plr.Character:FindFirstChildOfClass("Humanoid")
+			if not hum then return end
+			State.IsSpectating = true
+			App.Camera.CameraSubject = hum
+			V.Sp.Text = "Stop Spectating"
+			Tween(V.Sp, 0.25, Quad, Out, { BackgroundColor3 = Color3.fromRGB(220, 50, 50), TextColor3 = Color3.fromRGB(255, 255, 255) })
+		end)
+
+		local ListCard = Create("Frame", {
+			Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Color3.fromRGB(15, 15, 15), LayoutOrder = 2, ClipsDescendants = true, Parent = TeleportScroll,
+			Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
+			Create("UIStroke", { Color = Color3.fromRGB(120, 120, 120), Thickness = 1, Transparency = 0.7 })
+		})
+		Lib.RegisterThemeElement(ListCard, "BackgroundColor3", 0.5)
+
+		local Header = Create("TextButton", {
+			Size = UDim2.new(1, 0, 0, 54), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = ListCard,
+			Create("UICorner", { CornerRadius = UDim.new(0, 10) })
+		})
+		Header.MouseEnter:Connect(function() Tween(Header, 0.2, Quad, Out, { BackgroundTransparency = 0.96 }) end)
+		Header.MouseLeave:Connect(function() Tween(Header, 0.25, Quad, Out, { BackgroundTransparency = 1 }) end)
+
+		local Title = Create("TextLabel", {
+			Size = UDim2.new(1, -110, 1, 0), Position = UDim2.fromOffset(16, 0), BackgroundTransparency = 1, Text = "Select Target Player",
+			TextColor3 = Color3.fromRGB(240, 240, 240), TextSize = 14, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = Header
+		})
+		Lib.RegisterThemeText(Title, "Primary")
+
+		local Pill = Create("Frame", {
+			Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -44, 0.5, 0),
+			BackgroundColor3 = Color3.fromRGB(22, 22, 22), Parent = Header,
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			Create("UIPadding", { PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 10) })
+		})
+		Lib.RegisterThemeElement(Pill, "BackgroundColor3", 0.7)
+		V.Count = Create("TextLabel", {
+			Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, Text = "0",
+			TextColor3 = Color3.fromRGB(200, 200, 200), TextSize = 11, Font = Enum.Font.GothamBold, Parent = Pill
+		})
+		Lib.RegisterThemeText(V.Count, "Secondary")
+
+		V.Arrow = Create("TextLabel", {
+			Size = UDim2.fromOffset(24, 24), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -24, 0.5, 0), BackgroundTransparency = 1, Text = "▼",
+			TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 11, Font = Enum.Font.GothamMedium, Parent = Header
+		})
+		Lib.RegisterThemeText(V.Arrow, "Secondary")
+
+		V.ListGroup = Create("CanvasGroup", {
+			Size = UDim2.new(1, -24, 0, 200), Position = UDim2.fromOffset(12, 98), BackgroundTransparency = 1, GroupTransparency = 1, Parent = ListCard
+		})
+		V.Scroll = Create("ScrollingFrame", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = Color3.fromRGB(80, 80, 80), BorderSizePixel = 0,
+			CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = V.ListGroup,
+			Create("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }),
+			Create("UIPadding", { PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 4) })
+		})
+		V.Empty = Create("TextLabel", {
+			Size = UDim2.new(1, 0, 0, 40), Position = UDim2.fromOffset(0, 70), BackgroundTransparency = 1, Text = "No other players in this server", Visible = false,
+			TextColor3 = Color3.fromRGB(120, 120, 120), TextSize = 12, Font = Enum.Font.GothamMedium, Parent = V.ListGroup
+		})
+		Lib.RegisterThemeText(V.Empty, "Secondary")
+
+		local function Filter()
+			local query, shown = S.query, 0
+			for _, row in pairs(Rows) do
+				local visible = query == "" or row.key:find(query, 1, true) ~= nil
+				row.wrap.Visible = visible
+				if visible then shown += 1 end
+			end
+			V.Empty.Visible = shown == 0
+			V.Empty.Text = S.total == 0 and "No other players in this server" or "No players found"
+		end
+
+		Lib.MakeSearchBox(ListCard, "Search", UDim2.fromOffset(12, 60), UDim2.new(1, -24, 0, 30), 0.1, function(text)
+			S.query = text:lower()
+			Filter()
+		end)
+
+		local function MakeRow(plr)
+			local wrap = Create("Frame", { Size = UDim2.new(1, 0, 0, 50), BackgroundTransparency = 1, Parent = V.Scroll })
+			local row = Create("TextButton", {
+				Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(22, 22, 22), AutoButtonColor = false, Text = "", Parent = wrap,
+				Create("UICorner", { CornerRadius = UDim.new(0, 8) })
+			})
+			Lib.RegisterThemeElement(row, "BackgroundColor3", 0.7)
+			local bar = Create("Frame", {
+				Size = UDim2.fromOffset(3, 0), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 5, 0.5, 0), BackgroundColor3 = Lib.Palette.SwitchOn, BorderSizePixel = 0, Parent = row,
+				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+			})
+			Create("ImageLabel", {
+				Size = UDim2.fromOffset(34, 34), Position = UDim2.new(0, 16, 0.5, -17), BackgroundColor3 = Color3.fromRGB(30, 30, 30),
+				Image = "rbxthumb://type=AvatarHeadShot&id=" .. plr.UserId .. "&w=100&h=100", Parent = row,
+				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+			})
+			local name = Create("TextLabel", {
+				Size = UDim2.new(1, -176, 0, 18), Position = UDim2.fromOffset(60, 8), BackgroundTransparency = 1, Text = plr.DisplayName, TextColor3 = Color3.fromRGB(240, 240, 240),
+				TextSize = 13, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row
+			})
+			Lib.RegisterThemeText(name, "Primary")
+			local user = Create("TextLabel", {
+				Size = UDim2.new(1, -176, 0, 16), Position = UDim2.fromOffset(60, 26), BackgroundTransparency = 1, Text = "@" .. plr.Name, TextColor3 = Color3.fromRGB(130, 130, 130),
+				TextSize = 11, Font = Enum.Font.Gotham, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = row
+			})
+			Lib.RegisterThemeText(user, "Secondary")
+			local reg = Create("TextLabel", {
+				Size = UDim2.fromOffset(105, 18), Position = UDim2.new(1, -115, 0.5, -9), BackgroundTransparency = 1, Text = "Reg: " .. os.date("%d.%m.%Y", os.time() - plr.AccountAge * 86400),
+				TextColor3 = Color3.fromRGB(115, 115, 115), TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Parent = row
+			})
+			Lib.RegisterThemeText(reg, "Secondary")
+
+			local selected = false
+			local function Rest()
+				return selected and Lib.Lighten(Lib.Theme.Item, 0.07) or Lib.Theme.Item
+			end
+			row.MouseEnter:Connect(function()
+				Tween(row, 0.18, Quad, Out, { BackgroundColor3 = Lib.Lighten(Lib.Theme.Item, selected and 0.1 or 0.04) })
+			end)
+			row.MouseLeave:Connect(function()
+				Tween(row, 0.22, Quad, Out, { BackgroundColor3 = Rest() })
+			end)
+			row.MouseButton1Click:Connect(function()
+				Lib.PlayClick()
+				SetTarget(plr)
+			end)
+
+			Rows[plr] = {
+				wrap = wrap,
+				btn = row,
+				key = (plr.DisplayName .. " " .. plr.Name):lower(),
+				Mark = function(on)
+					selected = on
+					Tween(bar, 0.35, Back, Out, { Size = UDim2.fromOffset(3, on and 24 or 0) })
+					Tween(row, 0.25, Quad, Out, { BackgroundColor3 = Rest() })
+				end
+			}
+			if State.TeleportTarget == plr then
+				selected = true
+				bar.Size = UDim2.fromOffset(3, 24)
+				row.BackgroundColor3 = Rest()
+			end
+		end
+
+		local function Sync(skip)
+			local others, seen = {}, {}
+			local list = Services.Players:GetPlayers()
+			for i = 1, #list do
+				local plr = list[i]
+				if plr ~= App.Player and plr ~= skip then
+					others[#others + 1] = plr
+					seen[plr] = true
+				end
+			end
+			S.total = #others
+			V.Count.Text = tostring(#others)
+			for plr, row in pairs(Rows) do
+				if not seen[plr] then
+					row.wrap:Destroy()
+					Rows[plr] = nil
+				end
+			end
+			if not S.built then return end
+			table.sort(others, function(a, b)
+				return a.DisplayName:lower() < b.DisplayName:lower()
+			end)
+			for i = 1, #others do
+				local plr = others[i]
+				if not Rows[plr] then MakeRow(plr) end
+				Rows[plr].wrap.LayoutOrder = i
+			end
+			Filter()
+		end
+
+		Header.MouseButton1Click:Connect(function()
+			Lib.PlayClick()
+			S.open = not S.open
+			S.token += 1
+			local token, open = S.token, S.open
+			if open and not S.built then
+				S.built = true
+				Sync()
+			end
+			Tween(V.Arrow, 0.3, Quint, Out, { Rotation = open and 180 or 0 })
+			Tween(ListCard, 0.4, Quint, Out, { Size = UDim2.new(1, 0, 0, open and 308 or 54) })
+			Tween(V.ListGroup, open and 0.4 or 0.2, Quad, Out, { GroupTransparency = open and 0 or 1 })
+			if not open then return end
+			for _, row in pairs(Rows) do
+				local btn = row.btn
+				btn.Position = UDim2.fromOffset(18, 0)
+				task.delay(math.min(row.wrap.LayoutOrder, 8) * 0.035, function()
+					if S.token == token and btn.Parent then Tween(btn, 0.45, Quint, Out, { Position = UDim2.new() }) end
+				end)
+			end
+		end)
+
+		Lib.C(Services.Players.PlayerAdded, function() Sync() end)
+		Lib.C(Services.Players.PlayerRemoving, function(plr)
+			if State.TeleportTarget == plr then SetTarget(nil) end
+			Sync(plr)
+		end)
+		Sync()
+	end
+
+	local TeleportToolsGroup = Lib.CreateFeatureGroup(TeleportScroll, "Teleport Utilities", 4)
+	Lib.CreateSettingToggleItem(TeleportToolsGroup, "Teleport Tool", "Gives a tool to click anywhere on map to instantly teleport", State.Tool_Teleport, function(val)
+		State.Tool_Teleport = val
+		if val then Refs.Tools.TeleportTool.Parent = App.Player.Backpack else pcall(function() Refs.Tools.TeleportTool.Parent = nil end) end
+	end, true)
+
+	Lib.TeleportPlus.Build(TeleportScroll)
+	Lib.Waypoints.Build(TeleportScroll)
+	Lib.InitPalette()
 
 	Lib.BuildGlobalSearch(SettingsSection, SettingsSideBar, SettingsTabs, SettingsViews, "CurrentSettingsTab")
 
@@ -33104,17 +32120,14 @@ function Lib.Unload()
 	pcall(Lib.ReleaseCharacter, wasFlying)
 
 	State.FlingTarget = nil
-	for _, name in ipairs({ "StopCamera", "StopPlayersHub", "StopInspector", "StopBring", "StopMacro", "StopCurrentEmote", "StopEmoteWheel", "StopEsp", "StopNewYear", "StopItemEsp", "StopWorld", "StopMusic", "ReleaseBgSaturation", "StopCombat", "StopBgFx", "StopShaderFx", "StopFakeLag", "StopWaypoints", "StopPets", "ClosePalette" }) do
+	for _, name in ipairs({ "StopCamera", "StopPlayersHub", "StopInspector", "StopBring", "StopMacro", "StopCurrentEmote", "StopEmoteWheel", "StopEsp", "StopNewYear", "StopItemEsp", "StopWorld", "StopMusic", "ReleaseBgSaturation", "StopCombat", "StopBgFx", "StopFakeLag", "StopWaypoints", "StopPets", "ClosePalette" }) do
 		local cleanup = Lib[name]
 		if cleanup then pcall(cleanup) end
 	end
 
 	for _, tool in pairs(Refs.Tools) do pcall(tool.Destroy, tool) end
-	pcall(Lib.ResetShaders)
-	Refs.LightWorld, Refs.LightFB, Refs.LightShader, Refs.LightBoost = nil, nil, nil, nil
+	Refs.LightWorld, Refs.LightFB, Refs.LightBoost = nil, nil, nil
 	pcall(Lib.SyncLighting)
-	pcall(Lib.SweepNewYearShader)
-	if Refs.ShaderFolder then Refs.ShaderFolder:Destroy() end
 
 	local char = App.Player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
