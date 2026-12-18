@@ -2467,6 +2467,16 @@ local function RestoreCharacterAnimations(character)
 	end
 end
 
+function Lib.WaitForAppearance(character, timeout)
+	local deadline = os.clock() + timeout
+	while App.Player.Character == character and os.clock() < deadline do
+		local ok, loaded = pcall(App.Player.HasAppearanceLoaded, App.Player)
+		if not ok or loaded then break end
+		task.wait(0.1)
+	end
+	return App.Player.Character == character
+end
+
 local function ApplyPackToCharacter(character, animMap)
 	local animate = character:FindFirstChild("Animate")
 	if not animate then return false end
@@ -5993,6 +6003,403 @@ function Lib.BuildUpdateLog(view)
 	end
 end
 
+function Lib.BuildDevelopers(view)
+	local UIS = Services.UserInputService
+	local touch = UIS.TouchEnabled and not UIS.MouseEnabled
+	local COLLAPSED, CELL = 70, 46
+	local EXPANDED = COLLAPSED + CELL + 8 + 34 + 16
+	local Quint, Out = Enum.EasingStyle.Quint, Enum.EasingDirection.Out
+	local FIELDS = { "Discord", "Telegram", "Roblox" }
+
+	local Devs = {
+		{ "CherryCalcor", "Main Developer | UI Designer | The ideologist", {
+			Discord = "@cherrycalcor", Telegram = "-", Roblox = "CherryCalcor", Note = "Lead Developer.", Creation = "By himself."
+		} },
+		{ "HiveMango", "Deputy Chief Developer | UI Designer | Functions Developer" },
+		{ "Adevihia", "Junior Developer | Functions Developer" },
+		{ "Kirzzzza", "Function Developer", {
+			Discord = "@den02110", Telegram = "-", Roblox = "@Kirzzzza", Note = "<b>Helped:</b> ESP and Combat feature developer.", Creation = "Ai, Claude-Opus 5.5"
+		} },
+		{ "GrenkiWaves", "Tester" }
+	}
+
+	local scroll = Lib.Create("ScrollingFrame", {
+		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+		ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = view,
+		Lib.Create("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Lib.Create("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingBottom = UDim.new(0, 14) })
+	})
+
+	local top = Lib.Create("Frame", { Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1, LayoutOrder = 0, Parent = scroll })
+	Lib.RegisterThemeText(Lib.Create("TextLabel", {
+		Size = UDim2.new(0.6, 0, 1, 0), Position = UDim2.fromOffset(2, 0), BackgroundTransparency = 1, Text = "Developers", TextColor3 = Color3.fromRGB(255, 255, 255),
+		TextSize = 20, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, Parent = top
+	}), "Primary")
+	Lib.RegisterThemeText(Lib.Create("TextLabel", {
+		Size = UDim2.new(0.4, 0, 1, 0), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 0), BackgroundTransparency = 1,
+		Text = touch and "Tap a card for contacts" or "Hover a card for contacts", TextColor3 = Color3.fromRGB(140, 140, 140), TextSize = 12,
+		Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Right, Parent = top
+	}), "Secondary")
+
+	for i, dev in ipairs(Devs) do
+		local info = dev[3]
+		local card = Lib.Create("Frame", {
+			Size = UDim2.new(1, 0, 0, COLLAPSED), BackgroundColor3 = Color3.fromRGB(15, 15, 15), ClipsDescendants = true, LayoutOrder = i, Parent = scroll,
+			Lib.Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			Lib.Create("UIStroke", { Color = Color3.fromRGB(128, 128, 128), Transparency = 0.88, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+		})
+		Lib.RegisterThemeElement(card, "BackgroundColor3", 0.5)
+		Lib.HoverStroke(card)
+
+		local head = Lib.Create("TextButton", {
+			Size = UDim2.new(1, 0, 0, COLLAPSED), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Parent = card
+		})
+
+		Lib.RegisterThemeText(Lib.Create("TextLabel", {
+			Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(16, 14), BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.92,
+			Text = dev[1]:sub(1, 1):upper(), TextColor3 = Color3.fromRGB(255, 255, 255), TextSize = 16, Font = Enum.Font.GothamBold, Parent = head,
+			Lib.Create("UICorner", { CornerRadius = UDim.new(0, 11) })
+		}), "Primary")
+		Lib.RegisterThemeText(Lib.Create("TextLabel", {
+			Size = UDim2.new(1, -170, 0, 20), Position = UDim2.fromOffset(70, 14), BackgroundTransparency = 1, Text = dev[1], TextColor3 = Color3.fromRGB(245, 245, 245),
+			TextSize = 15, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = head
+		}), "Primary")
+		Lib.RegisterThemeText(Lib.Create("TextLabel", {
+			Size = UDim2.new(1, -170, 0, 16), Position = UDim2.fromOffset(70, 36), BackgroundTransparency = 1, Text = dev[2], TextColor3 = Color3.fromRGB(140, 140, 140),
+			TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd, Parent = head
+		}), "Secondary")
+
+		if info then
+			Lib.RegisterThemeText(Lib.Create("TextLabel", {
+				Size = UDim2.fromOffset(0, 22), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -16, 0.5, 0),
+				BackgroundColor3 = Color3.fromRGB(128, 128, 128), BackgroundTransparency = 0.85, Text = "Contacts", TextColor3 = Color3.fromRGB(220, 220, 220),
+				TextSize = 11, Font = Enum.Font.GothamMedium, Parent = head,
+				Lib.Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+				Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 11), PaddingRight = UDim.new(0, 11) })
+			}), "Primary")
+
+			local grid = Lib.Create("Frame", {
+				Size = UDim2.new(1, -32, 0, CELL), Position = UDim2.fromOffset(16, COLLAPSED), BackgroundTransparency = 1, Parent = card,
+				Lib.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder })
+			})
+
+			local open, hovering = false, false
+			local function Set(state)
+				if open == state then return end
+				open = state
+				Lib.Tween(card, 0.32, Quint, Out, { Size = UDim2.new(1, 0, 0, state and EXPANDED or COLLAPSED) })
+			end
+			local function Enter()
+				hovering = true
+				Set(true)
+			end
+			local function Leave()
+				hovering = false
+				task.delay(0.08, function()
+					if not hovering then Set(false) end
+				end)
+			end
+
+			for k, field in ipairs(FIELDS) do
+				local value = info[field]
+				local copyable = value ~= "-"
+				local cell = Lib.Create("TextButton", {
+					Size = UDim2.new(1 / 3, -6, 1, 0), LayoutOrder = k, BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94,
+					Text = "", AutoButtonColor = false, Parent = grid,
+					Lib.Create("UICorner", { CornerRadius = UDim.new(0, 9) })
+				})
+				Lib.RegisterThemeText(Lib.Create("TextLabel", {
+					Size = UDim2.new(1, -20, 0, 12), Position = UDim2.fromOffset(10, 8), BackgroundTransparency = 1, Text = field, TextColor3 = Color3.fromRGB(130, 130, 130),
+					TextSize = 10, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = cell
+				}), "Secondary")
+				local label = Lib.Create("TextLabel", {
+					Size = UDim2.new(1, -20, 0, 16), Position = UDim2.fromOffset(10, 23), BackgroundTransparency = 1, Text = copyable and value or "\u{2014}",
+					TextColor3 = Color3.fromRGB(235, 235, 235), TextSize = 12, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Left,
+					TextTruncate = Enum.TextTruncate.AtEnd, Parent = cell
+				})
+				Lib.RegisterThemeText(label, "Primary")
+				cell.MouseEnter:Connect(function()
+					if not touch then Enter() end
+					if copyable then Lib.Tween(cell, 0.15, Enum.EasingStyle.Quad, Out, { BackgroundTransparency = 0.88 }) end
+				end)
+				cell.MouseLeave:Connect(function()
+					if not touch then Leave() end
+					Lib.Tween(cell, 0.15, Enum.EasingStyle.Quad, Out, { BackgroundTransparency = 0.94 })
+				end)
+				cell.MouseButton1Click:Connect(function()
+					if not copyable then return end
+					Lib.PlayClick()
+					local copy = setclipboard or toclipboard or set_clipboard
+					if copy then pcall(copy, value) end
+					label.Text = "Copied!"
+					task.delay(1.2, function()
+						if label.Parent then label.Text = value end
+					end)
+				end)
+			end
+
+			Lib.RegisterThemeText(Lib.Create("TextLabel", {
+				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(16, COLLAPSED + CELL + 8), BackgroundTransparency = 1, Text = info.Note, RichText = true,
+				TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = card
+			}), "Secondary")
+			Lib.RegisterThemeText(Lib.Create("TextLabel", {
+				Size = UDim2.new(1, -32, 0, 16), Position = UDim2.fromOffset(16, COLLAPSED + CELL + 26), BackgroundTransparency = 1,
+				Text = "<b>Creation Type:</b> " .. info.Creation, RichText = true,
+				TextColor3 = Color3.fromRGB(150, 150, 150), TextSize = 12, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left, Parent = card
+			}), "Secondary")
+
+			if touch then
+				head.MouseButton1Click:Connect(function() Set(not open) end)
+			else
+				card.MouseEnter:Connect(Enter)
+				card.MouseLeave:Connect(Leave)
+			end
+		end
+	end
+end
+
+function Lib.OpenLink(url)
+	local UIS, Gui = Services.UserInputService, Services.GuiService
+	local mobile = UIS.TouchEnabled and not UIS.KeyboardEnabled and not UIS.MouseEnabled
+	local opened = not mobile and pcall(Gui.OpenBrowserWindow, Gui, url)
+	return opened, Lib.CopyText(url)
+end
+
+function Lib.BuildWhatsNew(parent, order)
+	local release = Lib.Releases and Lib.Releases[1]
+	if not release then return end
+	local list, PREVIEW, HEAD = release.notes, 3, 54
+	local Quad, Quint, Out = Enum.EasingStyle.Quad, Enum.EasingStyle.Quint, Enum.EasingDirection.Out
+	local expanded, settled, running = false, false, nil
+
+	local card = Lib.Create("Frame", {
+		Size = UDim2.new(1, 0, 0, HEAD), BackgroundColor3 = Color3.fromRGB(15, 15, 15), ClipsDescendants = true, LayoutOrder = order, Parent = parent,
+		Lib.Create("UICorner", { CornerRadius = UDim.new(0, 12) }),
+		Lib.Create("UIStroke", { Color = Color3.fromRGB(128, 128, 128), Transparency = 0.88, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border })
+	})
+	Lib.RegisterThemeElement(card, "BackgroundColor3", 0.5)
+	Lib.HoverStroke(card)
+
+	local left = Lib.Create("Frame", {
+		Size = UDim2.new(1, -140, 0, 24), Position = UDim2.fromOffset(16, 15), BackgroundTransparency = 1, Parent = card,
+		Lib.Create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder })
+	})
+	Lib.RegisterThemeText(Lib.Create("TextLabel", {
+		Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1, BackgroundTransparency = 1, Text = "What's New",
+		TextColor3 = Color3.fromRGB(245, 245, 245), TextSize = 16, Font = Enum.Font.GothamBold, Parent = left
+	}), "Primary")
+	Lib.RegisterThemeText(Lib.Create("TextLabel", {
+		Size = UDim2.fromOffset(0, 18), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 2, BackgroundColor3 = Color3.fromRGB(128, 128, 128), BackgroundTransparency = 0.8,
+		Text = release.version, TextColor3 = Color3.fromRGB(245, 245, 245), TextSize = 10, Font = Enum.Font.GothamBold, Parent = left,
+		Lib.Create("UICorner", { CornerRadius = UDim.new(0, 5) }),
+		Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
+	}), "Primary")
+
+	local link = Lib.Create("TextButton", {
+		Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 15),
+		BackgroundTransparency = 1, AutoButtonColor = false, Text = "Update Log \u{2197}", TextColor3 = Color3.fromRGB(140, 140, 140),
+		TextSize = 12, Font = Enum.Font.GothamMedium, Parent = card
+	})
+	Lib.RegisterThemeText(link, "Secondary")
+	link.MouseEnter:Connect(function() Lib.Tween(link, 0.15, Quad, Out, { TextColor3 = Lib.Palette.Primary }) end)
+	link.MouseLeave:Connect(function() Lib.Tween(link, 0.15, Quad, Out, { TextColor3 = Lib.Palette.Secondary }) end)
+	link.MouseButton1Click:Connect(function()
+		Lib.PlayClick()
+		Lib.SwitchTab("Update Log")
+	end)
+
+	local body = Lib.Create("Frame", {
+		Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Position = UDim2.fromOffset(0, HEAD), BackgroundTransparency = 1, Parent = card,
+		Lib.Create("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }),
+		Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16), PaddingBottom = UDim.new(0, 14) })
+	})
+	Lib.BuildNotes(body, list)
+
+	local extra = {}
+	for _, row in ipairs(body:GetChildren()) do
+		if row:IsA("Frame") and row.LayoutOrder > PREVIEW then
+			row.Visible = false
+			extra[#extra + 1] = row
+		end
+	end
+
+	local function Fit(time)
+		if running then running:Cancel() end
+		local goal = UDim2.new(1, 0, 0, HEAD + body.AbsoluteSize.Y / Lib.UIScaleOf(body))
+		if time == 0 then
+			card.Size = goal
+			return
+		end
+		running = Services.Tween:Create(card, TweenInfo.new(time, Quint, Out), { Size = goal })
+		running:Play()
+	end
+
+	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		Fit(settled and 0.3 or 0)
+		settled = true
+	end)
+
+	if #extra == 0 then return end
+	local label = string.format("Show all %d changes", #list)
+	local more = Lib.Create("TextButton", {
+		Size = UDim2.new(1, 0, 0, 30), LayoutOrder = #list + 1, AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(255, 255, 255), BackgroundTransparency = 0.94,
+		Text = label, TextColor3 = Color3.fromRGB(235, 235, 235), TextSize = 12, Font = Enum.Font.GothamMedium, Parent = body,
+		Lib.Create("UICorner", { CornerRadius = UDim.new(0, 8) }),
+		Lib.Create("UIScale", { Scale = 1 })
+	})
+	Lib.RegisterThemeText(more, "Primary")
+	local scale = more:FindFirstChildOfClass("UIScale")
+	more.MouseEnter:Connect(function() Lib.Tween(more, 0.15, Quad, Out, { BackgroundTransparency = 0.88 }) end)
+	more.MouseLeave:Connect(function()
+		Lib.Tween(more, 0.15, Quad, Out, { BackgroundTransparency = 0.94 })
+		Lib.Tween(scale, 0.15, Quad, Out, { Scale = 1 })
+	end)
+	more.MouseButton1Down:Connect(function() Lib.Tween(scale, 0.08, Quad, Out, { Scale = 0.97 }) end)
+	more.MouseButton1Up:Connect(function() Lib.Tween(scale, 0.2, Enum.EasingStyle.Back, Out, { Scale = 1 }) end)
+	more.MouseButton1Click:Connect(function()
+		Lib.PlayClick()
+		expanded = not expanded
+		for i = 1, #extra do extra[i].Visible = expanded end
+		more.Text = expanded and "Show less" or label
+	end)
+end
+
+local function AttachAccessory(part0, c0, handle, c1)
+		local weld = Instance.new("Weld")
+		weld.Name = "AccessoryWeld"
+		handle.CFrame = part0.CFrame * c0 * c1:Inverse()
+		weld.Part0, weld.Part1, weld.C0, weld.C1 = part0, handle, c0, c1
+		weld.Parent = handle
+	end
+
+	function Lib.SeatAccessory(accessory, character)
+		local handle = accessory:FindFirstChild("Handle")
+		if not handle or not handle:IsA("BasePart") then return end
+		local weld = handle:FindFirstChild("AccessoryWeld")
+		if weld and weld:IsA("JointInstance") and weld.Part0 and weld.Part1 and weld.Part0:IsDescendantOf(character) and weld.Part1:IsDescendantOf(character) then return end
+		if weld then weld:Destroy() end
+		local targets = {}
+		for _, object in ipairs(character:GetDescendants()) do
+			if object:IsA("Attachment") and not targets[object.Name] and object.Parent:IsA("BasePart") and not object:IsDescendantOf(accessory) and not object.Parent:FindFirstAncestorOfClass("Accessory") then
+				targets[object.Name] = object
+			end
+		end
+		for _, own in ipairs(handle:GetChildren()) do
+			local target = own:IsA("Attachment") and targets[own.Name]
+			if target then return AttachAccessory(target.Parent, target.CFrame, handle, own.CFrame) end
+		end
+		if handle:FindFirstChildWhichIsA("WrapLayer") then return end
+		local head = character:FindFirstChild("Head")
+		if head and head:IsA("BasePart") then
+			AttachAccessory(head, CFrame.new(0, head.Size.Y / 2, 0), handle, accessory.AttachmentPoint)
+		end
+	end
+
+	function Lib.BuildDiscordButton(parent)
+	local CODE = "GjMcEKnRQJ"
+	local URL = "https://discord.gg/" .. CODE
+	local ICON = ""
+	local UIS, Http, Gui = Services.UserInputService, Services.HttpService, Services.GuiService
+	local busy = false
+
+	local function Palette(hover)
+		if State.LightTheme then
+			return hover and Color3.fromRGB(30, 30, 30) or Color3.fromRGB(110, 110, 110), hover and 0.92 or 1, Color3.fromRGB(0, 0, 0)
+		end
+		return hover and Color3.fromRGB(210, 210, 210) or Color3.fromRGB(150, 150, 150), hover and 0.96 or 1, Color3.fromRGB(255, 255, 255)
+	end
+
+	local textColor, transparency, fill = Palette(false)
+
+	local button = Lib.Create("TextButton", {
+		Name = "DiscordButton", Size = UDim2.new(1, -30, 0, 34), AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 15, 1, -16), BackgroundColor3 = fill, BackgroundTransparency = transparency,
+		AutoButtonColor = false, Text = "Discord", TextColor3 = textColor, TextSize = 14, Font = Enum.Font.GothamMedium,
+		TextXAlignment = Enum.TextXAlignment.Left, Parent = parent,
+		Lib.Create("UICorner", { CornerRadius = UDim.new(0, 7) }),
+		Lib.Create("UIPadding", { PaddingLeft = UDim.new(0, 12) })
+	})
+
+	local icon
+	if ICON ~= "" then
+		icon = Lib.Create("ImageLabel", {
+			Size = UDim2.fromOffset(16, 16), Position = UDim2.new(0, 0, 0.5, -8), BackgroundTransparency = 1,
+			Image = "rbxassetid://" .. ICON, ImageColor3 = textColor, ScaleType = Enum.ScaleType.Fit, Parent = button
+		})
+		local function Place() icon.Position = UDim2.new(0, button.TextBounds.X + 8, 0.5, -8) end
+		button:GetPropertyChangedSignal("TextBounds"):Connect(Place)
+		Place()
+	end
+
+	local function Apply(hover, time)
+		local color, alpha, base = Palette(hover)
+		Lib.Tween(button, time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextColor3 = color, BackgroundTransparency = alpha, BackgroundColor3 = base })
+		if icon then
+			Lib.Tween(icon, time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { ImageColor3 = color })
+		end
+	end
+
+	local function IsMobile()
+		local ok, platform = pcall(UIS.GetPlatform, UIS)
+		if ok and (platform == Enum.Platform.Android or platform == Enum.Platform.IOS) then return true end
+		return UIS.TouchEnabled and not UIS.KeyboardEnabled and not UIS.MouseEnabled
+	end
+
+	local function Copy()
+		local copy = setclipboard or toclipboard or set_clipboard
+		if not copy then return false end
+		return (pcall(copy, URL))
+	end
+
+	local function OpenViaClient()
+		local send = (syn and syn.request) or http_request or request or (fluxus and fluxus.request) or (http and http.request)
+		if not send then return false end
+		local body = Http:JSONEncode({ cmd = "INVITE_BROWSER", args = { code = CODE }, nonce = Http:GenerateGUID(false) })
+		for port = 6463, 6472 do
+			local ok, response = pcall(send, {
+				Url = "http://127.0.0.1:" .. port .. "/rpc?v=1", Method = "POST", Body = body,
+				Headers = { ["Content-Type"] = "application/json", Origin = "https://discord.com" }
+			})
+			if ok and type(response) == "table" and (response.Success or response.StatusCode == 200) then return true end
+		end
+		return false
+	end
+
+	local function Open()
+		if pcall(Gui.OpenBrowserWindow, Gui, URL) then return true end
+		return OpenViaClient()
+	end
+
+	button.MouseEnter:Connect(function() Apply(true, 0.15) end)
+	button.MouseLeave:Connect(function()
+		Apply(false, 0.15)
+		Lib.Tween(button, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Size = UDim2.new(1, -30, 0, 34) })
+	end)
+	button.MouseButton1Down:Connect(function()
+		Lib.PlayClick()
+		Lib.Tween(button, 0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { Size = UDim2.new(1, -36, 0, 31) })
+	end)
+	button.MouseButton1Up:Connect(function()
+		Lib.Tween(button, 0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Size = UDim2.new(1, -30, 0, 34) })
+	end)
+
+	button.MouseButton1Click:Connect(function()
+		if busy then return end
+		busy = true
+		task.spawn(function()
+			local opened = not IsMobile() and Open()
+			local copied = Copy()
+			Lib.Notify({
+				Title = "Discord",
+				Text = (opened or copied) and "Check your discord or clipboard." or ("Clipboard is unavailable: discord.gg/" .. CODE)
+			})
+			task.wait(1)
+			busy = false
+		end)
+	end)
+end
+
+
 do
 	local HomeSection = Lib.Create("CanvasGroup", { Size = UDim2.new(1, 0, 1, 0), BackgroundTransparency = 1, Visible = false, Parent = UI.ContentArea })
 	UI.HomeSection = HomeSection
@@ -6014,7 +6421,7 @@ do
 	local View_Overview = MakeTab("Overview", 50)
 	local View_Account = MakeTab("Account", 170)
 	Lib.BuildDevelopers(MakeTab("Developers", 290))
-	Lib.BuildUpdateLog(MakeTab("Update Log", 330))
+		Lib.BuildUpdateLog(MakeTab("Update Log", 330))
 	Lib.BuildDiscordButton(SideBar)
 	UI.HomeSearch = { SideBar, HomeTabs, HomeViews }
 
@@ -27252,8 +27659,6 @@ do
 	do
 		local CameraView = MakeFeaturesTab("Camera", 444)
 		Lib.BuildCamera(MakeScroll(CameraView))
-		local PetsView, PetsButton = MakeFeaturesTab("Pets", 484)
-		Lib.BuildPets(MakeScroll(PetsView, true), PetsButton)
 	end
 
 	Lib.BuildGlobalSearch(FeaturesSection, FeaturesSideBar, FeaturesTabs, FeaturesViews, "CurrentFeaturesTab")
