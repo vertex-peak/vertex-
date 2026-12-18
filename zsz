@@ -1545,7 +1545,7 @@ do
 	end
 end
 
-function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch)
+function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch, sideWidth)
 	local views, btns, icons, order, running = {}, {}, {}, {}, {}
 	local marker
 
@@ -1576,7 +1576,8 @@ function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch)
 	end
 	local SHOW = TweenInfo.new(0.36, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.05)
 	local HIDE = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	local REST = UDim2.new(0, 180, 0, 10)
+	local SIDE = sideWidth or 180
+	local REST = UDim2.new(0, SIDE, 0, 10)
 
 	local function Tint(name, color, time)
 		local icon = icons[name]
@@ -1616,14 +1617,14 @@ function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch)
 				MoveMarker(btns[name], previous ~= nil and previous ~= "")
 				local fresh = not view.Visible or view.GroupTransparency > 0.98
 				if fresh then
-					view.Position = UDim2.new(0, 180, 0, 10 + 14 * direction)
+					view.Position = UDim2.new(0, SIDE, 0, 10 + 14 * direction)
 					view.GroupTransparency = 1
 				end
 				view.Visible = true
 				Play(view, SHOW, { Position = REST, GroupTransparency = 0 })
 				if fresh then Lib.Cascade(view) end
 			elseif view.Visible then
-				Play(view, HIDE, { Position = UDim2.new(0, 180, 0, 10 - 10 * direction), GroupTransparency = 1 }).Completed:Connect(function(state)
+				Play(view, HIDE, { Position = UDim2.new(0, SIDE, 0, 10 - 10 * direction), GroupTransparency = 1 }).Completed:Connect(function(state)
 					if state == Enum.PlaybackState.Completed and State[stateKey] ~= name then view.Visible = false end
 				end)
 			end
@@ -1651,8 +1652,8 @@ function Lib.CreateTabSystem(section, sideBar, stateKey, onSwitch)
 
 		local view = Lib.Create("CanvasGroup", {
 			Name = name,
-			Size = UDim2.new(1, -190, 1, -20),
-			Position = UDim2.new(0, 180, 0, 10),
+			Size = UDim2.new(1, -(SIDE + 10), 1, -20),
+			Position = UDim2.new(0, SIDE, 0, 10),
 			BackgroundTransparency = 1,
 			BorderSizePixel = 0,
 			Visible = false,
@@ -9167,7 +9168,7 @@ end
 						if marker.Distance.Text ~= text then marker.Distance.Text = text end
 					end
 				end
-				if view and UI.Main and UI.Main.Visible and State.ActiveMain == "Settings" and State.CurrentSettingsTab == "Teleport" and not State.Minimized then
+				if view and UI.Main and UI.Main.Visible and State.ActiveMain == "Features" and State.CurrentFeaturesTab == "Teleport" and not State.Minimized then
 					for entry, row in pairs(rows) do
 						local text = Sub(entry, Distance(origin, entry))
 						if row.Sub.Text ~= text then row.Sub.Text = text end
@@ -9647,7 +9648,7 @@ do
 			acc += dt
 			if acc < 0.033 then return end
 			acc = 0
-			if UI.Main and UI.Main.Visible and State.ActiveMain == "Settings" and State.CurrentSettingsTab == "Teleport" and not State.Minimized then Step() end
+			if UI.Main and UI.Main.Visible and State.ActiveMain == "Features" and State.CurrentFeaturesTab == "Teleport" and not State.Minimized then Step() end
 		end)
 
 		Lib.CreateSettingToggleItem(group, "Map Click Teleport", "Click or tap the map to teleport to that point", true, function(value)
@@ -27884,7 +27885,8 @@ do
 	local View_Movement = MakeFeaturesTab("Movement", 84)
 	local View_Protect = MakeFeaturesTab("Protect", 124)
 	local View_Misc = MakeFeaturesTab("Misc", 204)
-	local View_Server = MakeFeaturesTab("Server", 244)
+	local View_Server = Lib.Create("Frame", { Name = "ServerContentHolder", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = FeaturesSection })
+	local View_Teleport = MakeFeaturesTab("Teleport", 244)
 
 	local function MakeScroll(view, quiet)
 		local scr = Lib.Create("ScrollingFrame", {
@@ -27906,6 +27908,9 @@ do
 	local ProtectScroll = MakeScroll(View_Protect)
 	local MiscScroll = MakeScroll(View_Misc)
 	local ServerScroll = MakeScroll(View_Server)
+	Lib.ServerScroll = ServerScroll
+	local TeleportFeatureScroll = MakeScroll(View_Teleport)
+	Lib.TeleportFeatureScroll = TeleportFeatureScroll
 
 	do
 		local QoLView = MakeFeaturesTab("QoL", 324)
@@ -30828,7 +30833,7 @@ do
 	local SetSub = Lib.Create("TextLabel", { Size = UDim2.new(1, -30, 0, 20), AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 15, 1, -15), BackgroundTransparency = 1, Text = "App Configuration", TextColor3 = Color3.fromRGB(100, 100, 100), TextSize = 11, Font = Enum.Font.GothamMedium, TextXAlignment = Enum.TextXAlignment.Left })
 	Lib.RegisterThemeText(SetSub, "Secondary")
 
-	local SettingsSideBar = Lib.Create("Frame", { Size = UDim2.new(0, 180, 1, 0), BackgroundTransparency = 1, Parent = SettingsSection, SetTitle, SetSub })
+	local SettingsSideBar = Lib.Create("Frame", { Size = UDim2.new(0, 150, 1, 0), BackgroundTransparency = 1, Parent = SettingsSection, SetTitle, SetSub })
 
 	local SettingsTabs = Lib.Create("ScrollingFrame", {
 		Size = UDim2.new(1, 0, 1, -76), Position = UDim2.fromOffset(0, 34), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -30837,19 +30842,13 @@ do
 	})
 
 	local MakeSettingsTab, SettingsViews
-	Lib.SwitchSettingsTab, MakeSettingsTab, SettingsViews = Lib.CreateTabSystem(SettingsSection, SettingsTabs, "CurrentSettingsTab")
+	Lib.SwitchSettingsTab, MakeSettingsTab, SettingsViews = Lib.CreateTabSystem(SettingsSection, SettingsTabs, "CurrentSettingsTab", nil, 150)
 
 	
-	local View_Teleport = MakeSettingsTab("Teleport", 50, 92450542426061)
-	local TeleportScroll = Lib.Create("ScrollingFrame", {
-		Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
-		ScrollBarImageColor3 = Color3.fromRGB(100, 100, 100), ScrollingDirection = Enum.ScrollingDirection.Y,
-		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = View_Teleport,
-		Lib.Create("UIListLayout", { Padding = UDim.new(0, 14), SortOrder = Enum.SortOrder.LayoutOrder }),
-		Lib.Create("UIPadding", { PaddingTop = UDim.new(0, 5), PaddingLeft = UDim.new(0, 5), PaddingRight = UDim.new(0, 10), PaddingBottom = UDim.new(0, 15) })
-	})
-	Lib.SearchScrolls[TeleportScroll] = true
-	Lib.BindCanvas(TeleportScroll, 20)
+	local View_ServerSettings = MakeSettingsTab("Server", 50, 92450542426061)
+	local ServerScroll = Lib.ServerScroll
+	ServerScroll.Parent = View_ServerSettings
+	local TeleportScroll = Lib.TeleportFeatureScroll
 	local View_Config = MakeSettingsTab("Config", 90, 92450542426061)
 
 	for _, spec in ipairs({}) do
