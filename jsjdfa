@@ -796,7 +796,7 @@ end
 function Lib.ApplyHeader()
 	UI.HeaderIcon.Visible = not State.HideLogo
 	UI.HeaderLogo.Visible = not State.HideName
-	UI.HeaderLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 54, 10)
+	UI.HeaderLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 42, 10)
 end
 
 function Lib.ApplyTheme(spec, instant)
@@ -2574,7 +2574,7 @@ UI.HeaderIcon = Lib.Create("ImageLabel", {
 
 UI.HeaderLogo = Lib.Create("ImageLabel", {
 	Size = UDim2.fromOffset(174, 39),
-	Position = UDim2.fromOffset(54, 10),
+	Position = UDim2.fromOffset(42, 10),
 	BackgroundTransparency = 1,
 	Image = "rbxassetid://97808676894113",
 	ScaleType = Enum.ScaleType.Fit
@@ -6419,9 +6419,9 @@ do
 	Lib.SwitchTab, MakeTab, HomeViews = Lib.CreateTabSystem(HomeSection, HomeTabs, "CurrentTab")
 
 	local View_Overview = MakeTab("Overview", 50)
-	local View_Account = MakeTab("Account", 170)
-	Lib.BuildDevelopers(MakeTab("Developers", 290))
-		Lib.BuildUpdateLog(MakeTab("Update Log", 330))
+	local View_Account = MakeTab("Account", 95)
+	Lib.BuildDevelopers(MakeTab("Developers", 140))
+		Lib.BuildUpdateLog(MakeTab("Update Log", 185))
 	Lib.BuildDiscordButton(SideBar)
 	UI.HomeSearch = { SideBar, HomeTabs, HomeViews }
 
@@ -30119,7 +30119,7 @@ function Lib.BuildUIPreview(parent, scale, layoutOrder, options)
 		ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = win
 	})
 	local headerLogo = Lib.Create("ImageLabel", {
-		Size = UDim2.fromOffset(174, 39), Position = UDim2.fromOffset(54, 10), BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(174, 39), Position = UDim2.fromOffset(42, 10), BackgroundTransparency = 1,
 		ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = win
 	})
 
@@ -30448,7 +30448,7 @@ function Lib.BuildUIPreview(parent, scale, layoutOrder, options)
 		headerLogo.Image = c.Halloween and Lib.HalloweenHeader.Logo or (c.Light and "rbxassetid://105446913647633" or "rbxassetid://97808676894113")
 		headerIcon.Visible = not State.HideLogo
 		headerLogo.Visible = not State.HideName
-		headerLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 66, 10)
+		headerLogo.Position = UDim2.fromOffset(State.HideLogo and 14 or 42, 10)
 
 		local alpha = State.PanelTransparency / 100
 		for _, frame in ipairs(reg.card) do
@@ -30730,7 +30730,7 @@ function Lib.OpenUIStudio()
 		if P.headerLogo then
 			P.headerLogo.Image = c.Halloween and Lib.HalloweenHeader.Logo or (c.Light and "rbxassetid://105446913647633" or "rbxassetid://97808676894113")
 			P.headerLogo.Visible = not D.HideName
-			P.headerLogo.Position = UDim2.fromOffset(D.HideLogo and 14 or 66, 10)
+			P.headerLogo.Position = UDim2.fromOffset(D.HideLogo and 14 or 42, 10)
 		end
 		P.decor.Visible = c.Halloween
 		P.winter.Visible = c.Winter == true
