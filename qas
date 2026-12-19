@@ -3933,7 +3933,7 @@ UI.TopNavContainer = Lib.Create("Frame", {
 	Parent = UI.Main
 })
 
-UI.WindowBtns = Lib.Create("Frame", { Size = UDim2.fromOffset(80, 36), Position = UDim2.new(1, -18, 0, 11), AnchorPoint = Vector2.new(1, 0), BackgroundTransparency = 1, ZIndex = 3, Parent = UI.Main })
+UI.WindowBtns = Lib.Create("Frame", { Size = UDim2.fromOffset(120, 36), Position = UDim2.new(1, -125, 0, 11), BackgroundTransparency = 1, ZIndex = 3, Parent = UI.Main })
 
 do
 	local function MakeWinBtn(name, text, pos, callback)
@@ -4253,11 +4253,11 @@ end
 do
 	local NavTabsData = {
 		{ id = "Home", title = "Home", icon = "rbxassetid://128407802503574", expWidth = 76 },
-		{ id = "Features", title = "Features", icon = "rbxassetid://74917927400316", expWidth = 104 },
-		{ id = "Settings", title = "Settings", icon = "rbxassetid://112763474266331", expWidth = 112 }
+		{ id = "Features", title = "Features", icon = "rbxassetid://74917927400316", expWidth = 94 },
+						{ id = "Settings", title = "Settings", icon = "rbxassetid://112763474266331", expWidth = 94 }
 	}
 	local TAB_COUNT = #NavTabsData
-	local BASE_TAB_WIDTH, TAB_GAP, RAIL_WIDTH, SEGMENT_WIDTH = 34, 4, 60, 76
+	local BASE_TAB_WIDTH, TAB_GAP, RAIL_WIDTH, SEGMENT_WIDTH = 34, 8, 60, 76
 	local Out = Enum.EasingDirection.Out
 	local Quad, Cubic, Quint = Enum.EasingStyle.Quad, Enum.EasingStyle.Cubic, Enum.EasingStyle.Quint
 	local STYLES = { "Classic", "Floating Dock", "Floating Pill", "Segmented", "Icon Rail" }
@@ -4426,11 +4426,7 @@ do
 			local isActive, isHover = c.active == i, c.hover == i
 			Go(elem.Container, 0.25, Cubic, { Position = UDim2.new(0.5, x, 0, 3), Size = UDim2.fromOffset(SEGMENT_WIDTH, 28), BackgroundTransparency = 1 }, instant)
 			Go(elem.Icon, 0.15, Quad, { ImageTransparency = 1, Position = UDim2.new(0.5, -9, 0.5, -9), Size = UDim2.fromOffset(18, 18) }, instant)
-			Go(elem.Text, 0.2, Quad, {
-				Position = UDim2.fromScale(0, 0), Size = UDim2.fromScale(1, 1),
-				TextXAlignment = Enum.TextXAlignment.Center,
-				TextTransparency = 0, TextColor3 = (isActive or isHover) and c.primary or c.secondary
-			}, instant)
+			Go(elem.Text, 0.2, Quad, { TextTransparency = 0, TextColor3 = (isActive or isHover) and c.primary or c.secondary }, instant)
 			Go(elem.Line, 0.15, Quad, { Size = UDim2.fromOffset(0, 0) }, instant)
 			if isActive then activeX = x end
 			x = x + SEGMENT_WIDTH
